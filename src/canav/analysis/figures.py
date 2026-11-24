@@ -191,14 +191,32 @@ def fig_latency_vs_load(s: pd.DataFrame):
     for (name, lo, hi), color, mk in zip(CLASSES, (S1, S2, S3), "osD", strict=True):
         sel = e4[(cid >= lo) & (cid < hi)]
         g = sel.groupby("load")["R_p99"].max() * 1e3
+        lost = sel.groupby("load")["lost_detected"].sum()
         ax.plot(g.index * 100, g.to_numpy(), color=color, marker=mk, label=name)
+        hit = (lost > 0).reindex(g.index).to_numpy()
+        # p99 covers delivered frames only: hollow marker where frames were lost
+        ax.plot(
+            g.index[hit] * 100,
+            g.to_numpy()[hit],
+            linestyle="none",
+            color=color,
+            marker=mk,
+            markerfacecolor=SURFACE,
+            markeredgewidth=1.6,
+        )
         _label(ax, g.index[-1] * 100, g.iloc[-1], name.split(" ")[0])
         out[name] = g.to_dict()
+        out[f"{name} lost"] = lost.to_dict()
     ax.set_yscale("log")
     ax.set_xlabel("theoretical load (synthetic messages added) [%]")
     ax.set_ylabel("p99 response time, worst message [ms]")
     ax.set_title("E4: latency vs load per priority class (SimPy)")
-    ax.legend(loc="upper left")
+    handles, labels = ax.get_legend_handles_labels()
+    handles.append(
+        plt.Line2D([], [], linestyle="none", marker="o", color=INK2, markerfacecolor=SURFACE)
+    )
+    labels.append("hollow: frames lost")
+    ax.legend(handles, labels, loc="upper left")
     return fig, out
 
 

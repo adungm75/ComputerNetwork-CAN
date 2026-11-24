@@ -23,7 +23,7 @@ giới hạn: `docs/experiments.md`.
 ![Độ trễ theo tải và lớp ưu tiên (E4)](../report/figures/fig3_latency_vs_load.png)
 
 - Lớp ưu tiên cao (ID < 0x100) gần như không đổi: p99 0.47 ms ở 30 % và 0.72 ms ở 110 %; lớp thấp (≥ 0x400) tăng từ 3.81 ms lên 19.25 ms (lớn nhất trong dải).
-- Từ 100 % tải, frame lớp thấp bị ghi đè trước khi gửi (6.5 % ở 100 %, 20.9 % ở 110 %), nên p99 của các frame còn gửi được không còn đại diện (p99 lớp thấp giảm ở 110 %).
+- Từ 90 % tải, frame lớp thấp bị ghi đè trước khi gửi (2.5 % ở 90 %, 6.5 % ở 100 %, 20.9 % ở 110 %; điểm rỗng trên hình), nên p99 của các frame còn gửi được không còn đại diện (p99 lớp thấp giảm ở 110 %).
 
 ## Hình 4. safety_first vs naive cho AEB_BrakeRequest (E3)
 

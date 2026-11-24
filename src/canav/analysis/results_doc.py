@@ -96,8 +96,9 @@ def build(results: Path, tables: Path) -> str:
             f"- Lớp ưu tiên cao (ID < 0x100) gần như không đổi: p99 {float(hi['0.3']):.2f} ms ở 30 % và "
             f"{float(hi['1.1']):.2f} ms ở 110 %; lớp thấp (≥ 0x400) tăng từ {float(lo['0.3']):.2f} ms lên "
             f"{max(float(v) for v in lo.values()):.2f} ms (lớn nhất trong dải).",
-            f"- Từ 100 % tải, frame lớp thấp bị ghi đè trước khi gửi ({_pct(ow.loc[1.0], 1)} ở 100 %, "
-            f"{_pct(ow.loc[1.1], 1)} ở 110 %), nên p99 của các frame còn gửi được không còn đại diện"
+            f"- Từ 90 % tải, frame lớp thấp bị ghi đè trước khi gửi ({_pct(ow.loc[0.9], 1)} ở 90 %, "
+            f"{_pct(ow.loc[1.0], 1)} ở 100 %, {_pct(ow.loc[1.1], 1)} ở 110 %; điểm rỗng trên hình), "
+            "nên p99 của các frame còn gửi được không còn đại diện"
             + (" (p99 lớp thấp giảm ở 110 %)." if float(lo["1.1"]) < float(lo["1.0"]) else "."),
         ],
     )
