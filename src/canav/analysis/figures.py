@@ -398,7 +398,7 @@ def fig_gateway(tables: Path):
                 marker=mk,
                 label=f"flush timeout {flush:g} ms",
             )
-            _label(ax, g["batch_frames"].iloc[-1], g[col].iloc[-1] / 1e3, f"{flush:g} ms")
+            _label(ax, g["batch_frames"].iloc[-1], g[col].iloc[-1] / 1e3, f"flush {flush:g} ms")
         ax.set_xscale("log", base=2)
         ax.set_xticks([1, 8, 32], ["1", "8", "32"])
         ax.set_xlabel("batch size [frames]")
