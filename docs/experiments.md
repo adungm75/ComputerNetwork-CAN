@@ -93,10 +93,11 @@ Mỗi biến thể được xét trên mọi seed (một seed trượt là biế
 
 ## Giới hạn của phép đo
 
-- **e2e theo origin mới nhất**: 8 frame ObjectList cùng một mốc phát, nên khi mất
-  1 frame thì AEB vẫn có origin mới từ 7 frame còn lại. Vì vậy E7_drop không làm chuỗi AEB trượt
-  trong dải quét, dù thông tin của vật trong frame bị mất đã cũ thêm một chu kỳ. Mất frame được đánh
-  giá riêng ở tiêu chí 4.
+- **e2e theo origin mới nhất** (cột `e2e` của `metrics.json`) không thấy mất frame: 8 frame ObjectList cùng một
+  mốc phát, mất 1 frame thì vẫn còn origin mới từ 7 frame kia. Vì vậy E7_drop không làm tiêu chí chuỗi AEB trượt.
+  `canav.analysis.chain` đo lại theo định nghĩa của Günzel và cộng sự (2023, 2024) cho frame mang vật gần nhất
+  (ObjectList_0): thời gian phản ứng lớn nhất và tuổi dữ liệu lớn nhất, bảng `report/tables/E7_chain.csv`. Mất
+  1 % frame đã đưa thời gian phản ứng lớn nhất từ 60.2 lên 114.8 ms, vượt L_max = 111.1 ms ở 60 km/h.
 - **WCRT vs mô phỏng**: WCRT tính tức thời tới hạn (mọi message phát cùng lúc); mô phỏng dùng
   offset ngẫu nhiên nên R_max mô phỏng thường thấp hơn nhiều (E3/E4 trượt ở lý thuyết trước).
 - **Tốc độ thiết kế**: D chuỗi AEB (11.1 ms mỗi hop, giới hạn e2e) phụ thuộc mạnh vào tốc độ thiết

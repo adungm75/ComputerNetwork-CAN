@@ -17,8 +17,8 @@ Crossref, trừ các mục ghi "preprint" hoặc "SBRC".
 ## Độ trễ đầu cuối
 | Bài | Mức | Nội dung | Áp dụng |
 |---|---|---|---|
-| Günzel và cộng sự, *Compositional Timing Analysis of Asynchronized Distributed Cause-Effect Chains*, ACM TECS 22(4), 2023, [10.1145/3587036](https://doi.org/10.1145/3587036) (bản hội nghị RTAS 2021: A) | B | Định nghĩa maximum reaction time và maximum data age, các ECU không đồng bộ nối qua CAN | Định nghĩa nên dùng thay e2e "origin mới nhất" (đang che mất frame ở E7_drop); **chưa áp dụng** |
-| Günzel và cộng sự, *End-To-End Latency of Cause-Effect Chains: A Tutorial*, ACM TECS, 2024, [10.1145/3703630](https://doi.org/10.1145/3703630) | B | Bài hướng dẫn tổng hợp | Nguồn trích định nghĩa |
+| Günzel và cộng sự, *Compositional Timing Analysis of Asynchronized Distributed Cause-Effect Chains*, ACM TECS 22(4), 2023, [10.1145/3587036](https://doi.org/10.1145/3587036) (bản hội nghị RTAS 2021: A) | B | Định nghĩa maximum reaction time và maximum data age, các ECU không đồng bộ nối qua CAN | Đã áp dụng ở `analysis/chain.py` cho E0 và E7, thay e2e "origin mới nhất" |
+| Günzel và cộng sự, *End-To-End Latency of Cause-Effect Chains: A Tutorial*, ACM TECS, 2024, [10.1145/3703630](https://doi.org/10.1145/3703630) | A (phần định nghĩa) | Bài hướng dẫn tổng hợp | Nguồn trích định nghĩa |
 
 ## Phân tích thời gian đáp ứng CAN
 | Bài | Mức | Nội dung | Áp dụng |
