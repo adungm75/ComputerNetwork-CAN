@@ -1,0 +1,5 @@
+v_kmh,runs,infeasible,censored,deadline_min_ms,deadline_mean_ms,deadline_ci_ms,deadline_max_ms,onset_mean_ms,l0_mean_ms,l0_max_ms,case
+50,30,0,0,417.3516,447.3781,7.8125,486.7562,48.8108,49.8108,69.0319,1 bus
+60,30,0,0,114.8133,152.6833,8.4523,189.5187,26.1548,27.1548,51.9497,1 bus
+50,30,0,0,311.5152,330.6382,5.2964,356.2148,42.095,50.4748,74.017,"2 bus, flood trên ADAS"
+60,30,0,0,97.7715,124.7325,6.0633,148.7991,19.4389,27.8188,51.9497,"2 bus, flood trên ADAS"

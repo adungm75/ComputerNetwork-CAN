@@ -1,16 +1,14 @@
-# Chương 1. Thiết kế hệ thống
+# 3. Thiết kế hệ thống
 
 > Bản nháp. Chi tiết cài đặt: `docs/architecture.md`,
 > `docs/gateway_protocol.md`.
 
-## 1.1 Mục tiêu
+## 3.1 Mục tiêu
 
-Đồ án thiết kế một mạng CAN khoảng 10 nút cho một xe tự hành mô phỏng, chạy các ECU như các tiến
-trình độc lập chỉ giao tiếp qua CAN, đo các chỉ số mạng khi thay đổi tham số, cấu trúc và nhu cầu
-băng thông, và xây dựng một bộ phát hiện bất thường dựa trên ngưỡng/thống kê. Học máy chỉ được thảo
-luận (chương 4).
+Thiết kế một mạng CAN 10 nút cho một xe tự hành mô phỏng, trong đó mỗi ECU là một tiến trình chỉ giao tiếp
+qua CAN; dùng mạng đó để suy ra thời hạn phát hiện bất thường và chọn thiết kế đáp ứng được.
 
-## 1.2 Kiến trúc hai tầng, một định nghĩa mạng
+## 3.2 Kiến trúc hai tầng, một định nghĩa mạng
 
 - **Nguồn sự thật duy nhất**: `config/network/matrix.yaml` (10 nút, 1 bus 500 kbit/s, 20 message).
   File DBC `config/dbc/canav.dbc` được sinh bằng cantools, không sửa tay.
@@ -23,7 +21,7 @@ luận (chương 4).
   cho các thí nghiệm quét tham số.
 - **Một định dạng log** cho cả hai tầng: `candump -L` + sidecar JSONL.
 
-## 1.3 Ma trận message
+## 3.3 Ma trận message
 
 | Nhóm | Message (ID, chu kỳ) | Gửi → nhận |
 |---|---|---|
@@ -40,7 +38,7 @@ luận (chương 4).
 - **Bảo vệ E2E** trên mọi message định kỳ: CRC8 SAE J1850 (đa thức 0x1D) trên dữ liệu + DataID (byte
   thấp của ID) và AliveCounter 4 bit; bên nhận loại frame sai CRC và đánh dấu nhảy counter.
 
-## 1.4 Logic ECU (tầng online)
+## 3.4 Logic ECU (tầng online)
 
 - ChassisSensors/GNSS lấy mẫu trạng thái từ bridge; Perception lọc vật trong hành lang 50 m phía
   trước (ground truth), luôn gửi 8 frame ObjectList.
@@ -52,7 +50,7 @@ luận (chương 4).
 - Bộ lập lịch theo deadline tuyệt đối trên `CLOCK_MONOTONIC` (không trôi); mọi sự kiện tx/rx/use được
   ghi JSONL với thời gian ns để đo độ trễ từng chặng và e2e.
 
-## 1.5 Gateway CAN ↔ UDP và monitor
+## 3.5 Gateway CAN ↔ UDP và monitor
 
 - Gateway dùng raw socket `AF_CAN` (không python-can), một vòng `selectors`, timestamp kernel
   `SO_TIMESTAMPNS`, gom frame (N frame hoặc timeout) vào datagram UDP theo giao thức nhị phân "CAV1"
@@ -60,8 +58,10 @@ luận (chương 4).
 - Monitor giải mã, tính mất gói, độ trễ gateway, tải bus theo cửa sổ, tần suất từng ID, ID lạ, lỗi
   E2E và gửi yêu cầu chẩn đoán (Diag_Request 0x7DF) xuống bus.
 
-## 1.6 Hai backend xe
+## 3.6 Hai backend xe
 
 - `sim2d`: đường chữ L 231 m, một xe đỗ cạnh làn, một người đi bộ băng qua, một đèn giao thông.
-- CARLA 0.9.16 (Town02, đồng bộ 20 Hz, 10 xe NPC, 8 người đi bộ, tuyến 202 m qua 2 đèn): cùng giao thức
+- CARLA 0.9.16 (Town02, đồng bộ 20 Hz, tuyến 202 m qua 2 đèn): cùng giao thức
   side channel, ECU không sửa code; chỉ hiệu chỉnh tham số xe (góc lái thực, phanh) trong file riêng.
+- Demo tấn công (`scripts/demo_carla.py`): CARLA nối với mô hình bus SimPy thay vì vcan0, vì vcan0 không phân
+  xử nên flood ở đó không làm trễ AEB.

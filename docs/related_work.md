@@ -7,7 +7,8 @@ Crossref, trừ các mục ghi "preprint" hoặc "SBRC".
 ## Vòng kín CAN và an toàn xe
 | Bài | Mức | Nội dung | Áp dụng vào dự án |
 |---|---|---|---|
-| Ruan và cộng sự, *Assessing Safety of Adaptive Cruise Control Systems Under CAN Denial-of-Service Attacks*, IEEE TMC 25(11), 2026, [10.1109/tmc.2026.3712178](https://doi.org/10.1109/tmc.2026.3712178) | B | OpenPilot + CARLA, CAN ảo có phân xử, DoS lên ACC, báo động ~50 ms | Đối thủ gần nhất; so sánh trực tiếp. Khác biệt: AEB, nhiều loại lỗi, thời hạn phát hiện |
+| Ruan, Zhao, Yang, Cheng, Chen, Rasmussen, *Assessing Safety of Adaptive Cruise Control Systems Under CAN Denial-of-Service Attacks*, IEEE TMC 25(11), 2026, [10.1109/tmc.2026.3712178](https://doi.org/10.1109/tmc.2026.3712178) | B (chỉ tóm tắt; bản đầy đủ không truy cập mở) | OpenPilot + CARLA, CAN ảo có phân xử, DoS lên ACC; cận trên của độ trễ cảm biến theo điều kiện ổn định; bộ giám sát SaferCAN giảm độ trễ báo động xuống ~50 ms | Đối thủ gần nhất. Khác biệt theo tóm tắt: họ xét ACC và ổn định, ở đây xét AEB, thời hạn từ ràng buộc tránh va chạm, nhiều loại tấn công và thiết kế mạng. Phải đọc toàn văn trước khi nộp bài |
+| Sharma, Qiu, Srivastava, *Cloud Is Closer Than It Appears*, preprint 2026, [arXiv:2605.00005](https://arxiv.org/abs/2605.00005) | A | Suy luận trên đám mây cho phanh khẩn cấp, CARLA; điều kiện an toàn τ_det + τ_nw + τ_inf < s/v0 − v0/(2a) | **Cùng dạng công thức L_max**, nên công thức không phải đóng góp của dự án. Không xét CAN, tấn công hay thời gian phát hiện tấn công |
 | Luz, Ventura, Campelo, *Yes, CARLA CAN*, SBRC 2026, [10.5753/sbrc_estendido.2026.23250](https://doi.org/10.5753/sbrc_estendido.2026.23250) | B | CARLA + CAN ảo, IDS theo chu kỳ | So sánh nền tảng |
 | Gautham và cộng sự, *STPA-driven Multilevel Runtime Monitoring*, preprint 2022, [arXiv:2204.08999](https://arxiv.org/abs/2204.08999) | A | Trễ gói CAN tới AEB làm TTC tính muộn; giám sát ở tầng mạng phát hiện sớm hơn tầng chức năng. Không cho số liệu trễ CAN | Cơ sở cho thí nghiệm trễ/flood với AEB; dự án bổ sung phần định lượng |
 
@@ -29,7 +30,7 @@ Crossref, trừ các mục ghi "preprint" hoặc "SBRC".
 |---|---|---|---|
 | Moriano và cộng sự, *Evaluating lightweight unsupervised online IDS for masquerade attacks in CAN*, JISA, 2026, [10.1016/j.jisa.2026.104392](https://doi.org/10.1016/j.jisa.2026.104392) (bản arXiv) | A | 4 IDS trên ROAD, quét độ dài/bước cửa sổ; AUC trung bình cao nhất 0.73 | Baseline so sánh; thêm tấn công masquerade; cách quét cửa sổ |
 | Verma và cộng sự, *ROAD dataset*, PLOS ONE, 2024, [10.1371/journal.pone.0296879](https://doi.org/10.1371/journal.pone.0296879) | B | Dữ liệu CAN xe thật có tấn công | Kiểm chứng ngoài |
-| Blevins và cộng sự, *Time-Based CAN Intrusion Detection Benchmark*, AutoSec 2021, [10.14722/autosec.2021.23013](https://doi.org/10.14722/autosec.2021.23013) | B | 4 phương pháp dựa trên thời gian, trên ROAD | Baseline cùng loại với luật R1–R3 |
+| Blevins, Moriano, Bridges và cộng sự, *Time-Based CAN Intrusion Detection Benchmark*, AutoSec 2021, [10.14722/autosec.2021.23013](https://doi.org/10.14722/autosec.2021.23013) | A (bản arXiv 2101.05781) | 4 phương pháp dựa trên thời gian, trên ROAD. Tốt nhất: Binning, báo động khi 6 frame cuối của một ID đến trong thời gian ngắn hơn α·μ; α = 3.5 cho F1 ~99.0 % | Baseline trong N3. Chỉ nhắm frame bị chèn, không nhắm frame bị mất |
 | Bloom, *WeepingCAN*, AutoSec 2021, [10.14722/autosec.2021.23002](https://doi.org/10.14722/autosec.2021.23002) | A | Bus-off tàng hình, thành công > 75 % | Kịch bản bus-off có chủ đích thay cho lỗi ngẫu nhiên E7 |
 | Jeong và cộng sự, *X-CANIDS*, IEEE TVT, 2024, [10.1109/tvt.2023.3327275](https://doi.org/10.1109/tvt.2023.3327275) | B | IDS theo tín hiệu, trễ xấu nhất 73.25 ms | Mốc so sánh thời gian phát hiện |
 | Subaşı, Mercimek, Electronics 15(9), 2026, [10.3390/electronics15091788](https://doi.org/10.3390/electronics15091788) | B | IDS theo luật thời gian/toàn vẹn, trễ thường < 2 ms | Mốc so sánh cho luật từng frame |
@@ -37,7 +38,8 @@ Crossref, trừ các mục ghi "preprint" hoặc "SBRC".
 
 ## Khoảng trống (theo các tìm kiếm trên, chưa phải khảo sát hệ thống)
 Chưa thấy bài nào suy ra **thời hạn phát hiện** trên CAN từ ràng buộc tránh va chạm của AEB rồi kiểm chứng
-trong vòng kín có phân xử bus. Phải đọc toàn văn Ruan và cộng sự (2026) trước khi khẳng định.
+trong vòng kín có phân xử bus. Phải đọc toàn văn Ruan và cộng sự (2026) trước khi khẳng định. Một bài
+ECMS 2026 về đồng mô phỏng AEB xuất hiện trong tìm kiếm trước đây nhưng không tìm lại được, nên không trích dẫn.
 
 ## Tài liệu cũ
 - Đã bỏ: ngưỡng tải 50 % (CiA) và 70 % (J1939/CANopen) ở E4 — quy tắc kinh nghiệm, chưa kiểm chứng nguồn.

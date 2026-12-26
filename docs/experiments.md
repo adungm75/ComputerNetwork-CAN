@@ -160,3 +160,46 @@ ghi `route.json`, kéo dài 10 s; khoảng thời gian thật (CLOCK_REALTIME) g
 - vcan không có phân xử bit: flood online không làm các ECU khác mất frame như flood trong SimPy,
   chỉ thấy qua tải và ID lạ.
 - Online chỉ có một run cho mỗi loại anomaly và một run huấn luyện: không có khoảng tin cậy.
+
+## Vòng kín AEB (N1–N4)
+Mã: `canav.experiments.closed_loop` (mô hình), `loop_run` (N1, N2, N4), `loop_detect` (N3),
+`canav.analysis.loop` (bảng, hình 10–13, `docs/results_closed_loop.md`). Chạy: `make experiments-loop`.
+
+### Mô hình
+- Dùng đúng các lớp ECU của tầng online (`ecu/nodes.py`), thay đồng hồ bằng thời gian SimPy, thay socket
+  CAN bằng `busmodel.Bus` và thay UDP bằng chuyển trực tiếp. Payload là payload thật (DBC + E2E).
+- Xe: `sim2d`, bước 10 ms, đường thẳng, tốc độ không đổi, một xe đứng yên trong làn. Lệnh AEB 6 m/s² cộng
+  lực cản lăn 0.1 m/s². Mặc định phanh có tác dụng ngay; phần `ramp` của N2 thêm độ tăng 30 m/s³ (giả định).
+- **AEB là lớp phanh cuối** (chọn): `Planning.path_half_width = pass_distance = 0`, nên Planning không tự
+  phanh trước vật cản. Không làm vậy thì phép đo là của Planning chứ không phải của AEB.
+- Thời gian thực thi: Control/AEB 1 ms, Planning 5 ms (giả định, như E0).
+- Seed đổi pha của mọi ECU và pha của thời điểm cắt ngưỡng TTC.
+- Mốc thời gian lấy từ lần chạy không tấn công cùng seed: `t_cross` (cắt ngưỡng), `t_obj` (lúc gửi loạt
+  ObjectList làm AEB kích hoạt), `t_brake` (lệnh phanh tới actuator). Tấn công bắt đầu 1 ms trước frame
+  quyết định, tức muộn nhất mà vẫn chặn được lần phanh đầu tiên. N2 phần `onset` kiểm tra lựa chọn này.
+
+### Tấn công
+| Tên | Cách làm trong mô phỏng |
+|---|---|
+| `flood` | nút lạ gửi ID 0x000, 8 byte, mỗi 0.2 ms (bão hòa bus) |
+| `silent_perception` | mọi frame của Perception mất tại nguồn |
+| `suspend_aeb` | mọi frame `AEB_BrakeRequest` mất tại nguồn |
+| `busoff_aeb` | mọi lần gửi `AEB_BrakeRequest` bị lỗi bit: TEC tăng tới bus-off, phục hồi rồi lại bus-off |
+| `spoof_aeb` | sau mỗi frame AEB thật, chèn frame "không phanh" với counter kế tiếp, CRC đúng |
+| `masquerade_aeb` | AEB thật bị chặn, kẻ tấn công thay bằng "không phanh" đúng ID, chu kỳ, counter, CRC |
+
+### Phản ứng khi phát hiện
+Bộ phát hiện nằm **trong ECU phanh**, vì khi bus bị flood thì cảnh báo từ nút khác không tới được. Có cảnh báo
+thì ECU phanh tự phanh 6 m/s² (chọn = `AEB.decel_req`) bất kể frame nào đến sau. Chưa tính thời gian
+xử lý của bộ phát hiện. Online không gọi chức năng này.
+
+### Bộ phát hiện (N3)
+- `window`: luật R1–R5 ở trên với cửa sổ 10–200 ms, lưới cửa sổ lệch pha ngẫu nhiên.
+- `frame`: R3–R5 kiểm trên từng frame, không cần cửa sổ; `2/6` = báo động khi có 2 lỗi E2E trong 6 frame
+  cuối của một ID (chọn: mất một frame đơn lẻ không gây báo động).
+- `binning`: Blevins và cộng sự (AutoSec 2021), α = 3.5; 6 frame cuối hiểu là 6 mốc thời gian (5 khoảng).
+
+### Demo CARLA
+`scripts/demo_carla.py`, cảnh `config/scenarios/carla_demo.yaml`. Bus là mô hình SimPy, không phải vcan0. Phanh
+hiệu chỉnh bằng `--calibrate`: `max_brake_torque`, và giảm lực hãm động cơ mặc định của CARLA (vốn thêm
+khoảng 6 m/s² khi nhả ga). Đây là minh họa định tính; số liệu của bài lấy từ sim2d.
