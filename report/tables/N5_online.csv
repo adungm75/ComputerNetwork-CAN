@@ -1,0 +1,4 @@
+level,episodes,duration_s,per_hour,per_hour_hi_if_zero
+suspect,44,4191.4446,37.7913,
+confirm,0,4191.4446,0.0,2.5767
+persist,0,4191.4446,0.0,2.5767

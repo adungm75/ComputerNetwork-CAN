@@ -43,6 +43,7 @@ experiments-online: budget  # requires: vcan0 up; sim2d E0, E7 drop/silent at Co
 experiments-loop:  # closed-loop experiments N1-N4 (about 1 h on 6 cores), then tables, figures, docs
 	$(UV) run python -m canav.experiments.loop_run --jobs $(LOOP_JOBS) --config config/experiments/N1_attacks.yaml config/experiments/N2_deadline.yaml config/experiments/N4_design.yaml
 	$(UV) run python -m canav.experiments.loop_detect --jobs $(LOOP_JOBS) --config config/experiments/N3_detector.yaml
+	$(UV) run python -m canav.experiments.loop_graded --jobs $(LOOP_JOBS) --config config/experiments/N5_graded.yaml
 	$(UV) run python -m canav.analysis.loop
 
 figures:  # report/figures/*.png + docs/results.md (after make experiments)

@@ -171,7 +171,7 @@ ghi `route.json`, kéo dài 10 s; khoảng thời gian thật (CLOCK_REALTIME) g
   chỉ thấy qua tải và ID lạ.
 - Online chỉ có một run cho mỗi loại anomaly và một run huấn luyện: không có khoảng tin cậy.
 
-## Vòng kín AEB (N1–N4)
+## Vòng kín AEB (N1–N5)
 Mã: `canav.experiments.closed_loop` (mô hình), `loop_run` (N1, N2, N4), `loop_detect` (N3),
 `canav.analysis.loop` (bảng, hình 10–13, `docs/results_closed_loop.md`). Chạy: `make experiments-loop`.
 
@@ -223,6 +223,16 @@ xử lý của bộ phát hiện. Online không gọi chức năng này.
 - Báo động giả đếm trên ba nguồn không có tấn công: SimPy, SimPy mất ngẫu nhiên 0.1 % frame, và log vcan0 (đoạn
   trước anomaly của các run E8 cộng `results/online_exp/normal_600s`, 10 phút, và `normal_3600s`, 1 giờ; cách tạo ở README). Báo
   động cách nhau dưới 1 s tính là một đợt.
+
+### Phanh theo cấp (N5)
+`canav.experiments.loop_graded`, `config/experiments/N5_graded.yaml`. Luật từng frame chạy ở ba mức chặt (nghi ngờ:
+1 lỗi E2E hoặc im 1.5 T; xác nhận: 2/6 lỗi hoặc 2.5 T; kéo dài: 4/6 lỗi hoặc 4.5 T); mỗi chính sách gán mức với lực
+phanh 2 hoặc 6 m/s², nhả phanh 0.5 s sau lần kích hoạt cuối (mọi số là lựa chọn). Đo va chạm khi bị tấn công, và
+số lần phanh, mức giảm tốc khi chỉ mất frame ngẫu nhiên 0.1 % và 1 %.
+
+### Quy tắc chu kỳ (N4 phần `period`)
+Với bộ phát hiện báo động khi một ID im quá g chu kỳ: g·T + T_v + C_P ≤ L_max(v), T_v là bước lấy mẫu trạng thái xe,
+C_P là thời gian xử lý của Perception (`analysis/loop.py: period_rule`).
 
 ### Demo CARLA
 `scripts/demo_carla.py`, cảnh `config/scenarios/carla_demo.yaml`. Bus là mô hình SimPy, không phải vcan0. Phanh

@@ -1,4 +1,4 @@
-"""Tables and figures of the closed-loop experiments N1-N4.
+"""Tables and figures of the closed-loop experiments N1-N5.
 
 Reads ``results/N*/*.csv``; writes ``report/tables/N*.csv``, ``report/figures/fig10-13*.png`` and
 ``docs/results_closed_loop.md`` (every number of the paper draft comes from there).
@@ -18,8 +18,9 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from canav.analysis.detector import GAP_FACTOR
 from canav.analysis.figures import CRITICAL, INK2, S1, S2, S3, plt, style
-from canav.experiments.closed_loop import ECU_PARAMS, SCENARIO
+from canav.experiments.closed_loop import ECU_PARAMS, EXEC_S, SCENARIO
 from canav.timing.budget import KMH, l_max
 
 Z95 = 1.959964
@@ -227,6 +228,48 @@ def fig_detectors(det: pd.DataFrame, out: Path) -> None:
     _save(fig, out, "fig12_detector_outcome.png")
 
 
+def period_rule(period_ms, v_kmh) -> np.ndarray:
+    """Margin [ms] of the design rule ``g T + T_v + C_P <= L_max(v)`` (>= 0: safe).
+
+    Worst case for a silent Perception: the first batch that would trigger AEB is sampled up to
+    T + T_v after the threshold crossing (T_v = vehicle step, C_P = Perception's execution time);
+    if it is lost, the previous one is T older and the missing-frame rule fires g T after it.
+    """
+    t_v = 1e3 * float(yaml.safe_load(SCENARIO.read_text())["dt"])
+    need = GAP_FACTOR * np.asarray(period_ms) + t_v + 1e3 * EXEC_S["Perception"]
+    return budget_ms(v_kmh) - need
+
+
+def period_table(df: pd.DataFrame) -> pd.DataFrame:
+    df = df.assign(period_ms=[1e3 * json.loads(x)["obj_period"] for x in df["network"]])
+    df["late"] = ~(gap_rule_times(df) <= df["deadline_ms"])
+    keys = ["period_ms", "v_kmh"]
+    t = deadline_table(df, keys)
+    t["late"] = df.groupby(keys, sort=False)["late"].sum().to_numpy()
+    t["baseline_collisions"] = df.groupby(keys, sort=False)["ref_collided"].sum().to_numpy()
+    t["rule_margin_ms"] = period_rule(t["period_ms"], t["v_kmh"])
+    return t
+
+
+def graded_tables(res: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    a = pd.read_csv(res / "N5/attacks.csv")
+    ta = outcome_table(a, ["policy", "attack", "v_kmh"])
+    first = a.groupby(["policy", "attack", "v_kmh"], sort=False)["first_ms"].max()
+    ta["first_max_ms"] = first.to_numpy()
+    f = pd.read_csv(res / "N5/false_alarms.csv")
+    g = f.groupby(["policy", "loss"], sort=False)
+    tf = g[["duration_s", "episodes", "full_episodes", "braking_s", "distance_lost_m"]].sum()
+    tf["speed_drop_max_kmh"] = g["speed_drop_max_kmh"].max()
+    tf["speed_drop_mean_kmh"] = g["speed_drop_max_kmh"].mean()  # mean over runs of the worst drop
+    tf = tf.reset_index()
+    tf["braking_share"] = tf["braking_s"] / tf["duration_s"]
+    o = pd.read_csv(res / "N5/online.csv").groupby("level", sort=False)
+    to = o[["episodes", "duration_s"]].sum().reset_index()
+    to["per_hour"] = to["episodes"] / to["duration_s"] * 3600
+    to["per_hour_hi_if_zero"] = np.where(to["episodes"] == 0, 3 / to["duration_s"] * 3600, np.nan)
+    return ta, tf, to
+
+
 def fig_design(n4: pd.DataFrame, out: Path) -> None:
     fig, ax = plt.subplots(figsize=(6.4, 3.6))
     d = n4[n4["attack.type"] == "silent_perception"].copy()
@@ -297,6 +340,12 @@ def main(argv: list[str] | None = None) -> int:
     t2 = t2.merge(e.mean().reset_index(), on=["attack.type", "v_kmh"], how="left")
     t2o = deadline_table(onset, ["onset_s"])
     t2a = deadline_table(react, ["v_kmh", "react_decel"])
+    ex = load("N2/exec").assign(v_kmh=60)  # fixed in the config, so not a column
+    keys = ["attack.type", "exec_scale"]
+    t2e = deadline_table(ex, keys)
+    t2e["err_ms"] = add_prediction(ex).groupby(keys, sort=False)["err_ms"].mean().to_numpy()
+    t4p = period_table(load("N4/period").assign(**{"attack.type": "silent_perception"}))
+    t5 = graded_tables(res)
     t2r = deadline_table(ramp, ["v_kmh"])
     t2r["baseline_collisions"] = ramp.groupby("v_kmh")["ref_collided"].sum().to_numpy()
     fine["gap_rule_ms"] = gap_rule_times(fine.assign(**{"attack.type": "silent_perception"}))
@@ -329,7 +378,8 @@ def main(argv: list[str] | None = None) -> int:
         "N1_baseline": t1b, "N1_attacks": t1, "N1_flood_rate": t1r, "N2_deadline": t2,
         "N2_onset": t2o, "N2_reaction": t2a, "N2_brake_ramp": t2r, "N2_fine": t2f,
         "N3_detectors": t3,
-        "N3_false_alarms": t3f, "N4_design": t4, "N4_flood": t4f,
+        "N3_false_alarms": t3f, "N4_design": t4, "N4_flood": t4f, "N2_exec": t2e, "N4_period": t4p,
+        "N5_attacks": t5[0], "N5_false_alarms": t5[1], "N5_online": t5[2],
     }.items():  # fmt: skip
         t.round(4).to_csv(tab / f"{name}.csv", index=False)
 
@@ -339,7 +389,10 @@ def main(argv: list[str] | None = None) -> int:
     fig_detectors(t3, fig)
     fig_design(design, fig)
     Path(a.doc).write_text(
-        report(t1b, t1, t1r, t2, t2o, t2a, t2r, t2f, t3, t3f, t4, t4f, base), encoding="utf-8"
+        report(t1b, t1, t1r, t2, t2o, t2a, t2r, t2f, t3, t3f, t4, t4f, base)
+        + "\n"
+        + report_extra(t2e, t4p, *t5, pd.read_csv(tab / "exec_times.csv")),
+        encoding="utf-8",
     )
     print(f"wrote {tab}/N*.csv, {fig}/fig10-13*.png, {a.doc}")
     return 0
@@ -366,7 +419,7 @@ def gap_rule_times(design: pd.DataFrame) -> pd.Series:
 def report(t1b, t1, t1r, t2, t2o, t2a, t2r, t2f, t3, t3f, t4, t4f, base) -> str:
     vi = ATTACK_VI
     s = [
-        "# Kết quả vòng kín N1–N4",
+        "# Kết quả vòng kín N1–N5",
         "",
         "> Sinh tự động: `python -m canav.analysis.loop`. Không sửa tay. 30 seed mỗi ô; tỉ lệ kèm",
         "> khoảng tin cậy Wilson 95 %. Kịch bản: `src/canav/experiments/closed_loop.py`.",
@@ -506,9 +559,9 @@ def report(t1b, t1, t1r, t2, t2o, t2a, t2r, t2f, t3, t3f, t4, t4f, base) -> str:
     s += [
         "### Báo động giả",
         "`ideal`: SimPy; `lossy`: SimPy mất ngẫu nhiên 0.1 % frame; `vcan0`: log online trước tấn"
-        " công và 10 phút không tấn công. Báo động cách nhau dưới 1 s tính là một đợt (nên báo động"
-        " liên tục chỉ thành một đợt, xem cột số báo động). Không có báo động giả thì ghi"
-        " cận trên Poisson 95 % (3/T).",
+        " công và các log không tấn công dài 10 phút và 1 giờ. Báo động cách nhau dưới 1 s tính là"
+        " một đợt (nên báo động liên tục chỉ thành một đợt, xem cột số báo động). Không có báo động"
+        " giả thì ghi cận trên Poisson 95 % (3/T).",
         "",
         md(
             pd.DataFrame(
@@ -548,6 +601,88 @@ def report(t1b, t1, t1r, t2, t2o, t2a, t2r, t2f, t3, t3f, t4, t4f, base) -> str:
                     "km/h": t4f["v_kmh"],
                     "thời hạn min [ms]": t4f["deadline_min_ms"],
                     "trung bình ± CI [ms]": _pm(t4f),
+                }
+            )
+        ),
+    ]
+    return "\n".join(s)
+
+
+def report_extra(t2e, t4p, ta, tf, to, ex) -> str:
+    s = [
+        "## Thời gian xử lý đo được",
+        "Tiến trình Python trên máy tính cá nhân, `vcan0`, 1 giờ (`scripts/measure_exec.py`),"
+        " không phải vi điều khiển ô tô. Mô phỏng dùng p99 của `cycle` làm tròn lên ms.",
+        "",
+        md(ex, 1),
+        "### Thời hạn theo tốc độ xử lý (N2 phần `exec`, 60 km/h)",
+        md(
+            pd.DataFrame(
+                {
+                    "tấn công": t2e["attack.type"].map(ATTACK_VI),
+                    "hệ số thời gian xử lý": t2e["exec_scale"],
+                    "L0 lớn nhất [ms]": t2e["l0_max_ms"],
+                    "thời hạn min [ms]": t2e["deadline_min_ms"],
+                    "trung bình ± CI [ms]": _pm(t2e),
+                    "sai số [ms]": t2e["err_ms"],
+                }
+            )
+        ),
+        "### Quy tắc chu kỳ: g·T + T_v + C_P ≤ L_max(v) (N4 phần `period`)",
+        "Biên ≥ 0: quy tắc cho phép. `Không kịp`: số seed mà luật thiếu frame chậm hơn thời hạn.",
+        "",
+        md(
+            pd.DataFrame(
+                {
+                    "chu kỳ ObjectList [ms]": t4p["period_ms"],
+                    "km/h": t4p["v_kmh"],
+                    "biên của quy tắc [ms]": t4p["rule_margin_ms"],
+                    "thời hạn min [ms]": t4p["deadline_min_ms"],
+                    "va chạm dù không tấn công": t4p["baseline_collisions"],
+                    "không kịp": [f"{r.late}/{r.runs}" for r in t4p.itertuples()],
+                }
+            )
+        ),
+        "## N5. Phanh theo cấp",
+        "Mức và chính sách: `config/experiments/N5_graded.yaml`.",
+        "",
+        md(
+            pd.DataFrame(
+                {
+                    "chính sách": ta["policy"],
+                    "tấn công": ta["attack"].map(ATTACK_VI),
+                    "km/h": ta["v_kmh"],
+                    "phanh đầu tiên chậm nhất [ms]": ta["first_max_ms"],
+                    "va chạm": [rate(r) for r in ta.itertuples()],
+                    "v va chạm trung bình [km/h]": ta["v_impact_mean_kmh"],
+                    "khoảng cách nhỏ nhất [m]": ta["gap_min_m"],
+                }
+            )
+        ),
+        "### Báo động giả khi mất frame ngẫu nhiên, 50 km/h",
+        md(
+            pd.DataFrame(
+                {
+                    "chính sách": tf["policy"],
+                    "mất frame [%]": 100 * tf["loss"],
+                    "thời gian [s]": tf["duration_s"],
+                    "lần phanh": tf["episodes"],
+                    "lần phanh mạnh": tf["full_episodes"],
+                    "thời gian phanh [%]": 100 * tf["braking_share"],
+                    "giảm tốc lớn nhất, trung bình các run [km/h]": tf["speed_drop_mean_kmh"],
+                    "giảm tốc lớn nhất [km/h]": tf["speed_drop_max_kmh"],
+                }
+            )
+        ),
+        "### Báo động trên log vcan0 không tấn công",
+        md(
+            pd.DataFrame(
+                {
+                    "mức": to["level"],
+                    "số lần": to["episodes"],
+                    "thời gian [s]": to["duration_s"],
+                    "mỗi giờ": to["per_hour"],
+                    "cận trên nếu 0": to["per_hour_hi_if_zero"],
                 }
             )
         ),

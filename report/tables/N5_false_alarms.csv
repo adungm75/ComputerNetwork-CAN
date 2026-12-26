@@ -1,0 +1,9 @@
+policy,loss,duration_s,episodes,full_episodes,braking_s,distance_lost_m,speed_drop_max_kmh,speed_drop_mean_kmh,braking_share
+full@confirm,0.001,290.0,0,0,0.0,0.0,0.0,0.0,0.0
+full@suspect,0.001,290.0,168,168,104.162,1966.3501,50.0222,47.9751,0.3592
+light@suspect+full@confirm,0.001,290.0,168,0,104.162,209.9451,29.6534,14.6359,0.3592
+light@confirm+full@persist,0.001,290.0,0,0,0.0,0.0,0.0,0.0,0.0
+full@confirm,0.01,290.0,95,95,52.901,495.9336,50.0159,29.1418,0.1824
+full@suspect,0.01,290.0,66,66,283.1583,3860.099,50.0224,50.0223,0.9764
+light@suspect+full@confirm,0.01,290.0,66,95,283.1583,3669.5344,50.0224,50.0223,0.9764
+light@confirm+full@persist,0.01,290.0,95,0,52.901,29.6779,9.7653,6.805,0.1824

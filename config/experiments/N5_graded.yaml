@@ -1,0 +1,27 @@
+# N5: graded braking (canav.experiments.loop_graded). All levels, decelerations and the hold time
+# are chosen values.
+name: N5
+seeds: 30
+reaction:
+  hold_s: 0.5                   # brake released this long after the last trigger
+  full_decel: 6.0               # = AEB.decel_req, the reaction of N2-N4
+  levels:                       # m of n E2E errors, or a gap longer than `gap` periods
+    suspect: {errors: [1, 1], gap: 1.5}    # one lost frame is enough
+    confirm: {errors: [2, 6], gap: 2.5}    # the per-frame rule of N3
+    persist: {errors: [4, 6], gap: 4.5}
+  policies:                     # level -> deceleration [m/s^2]
+    full@confirm: {confirm: 6.0}
+    full@suspect: {suspect: 6.0}
+    light@suspect+full@confirm: {suspect: 2.0, confirm: 6.0}
+    light@confirm+full@persist: {confirm: 2.0, persist: 6.0}
+attacks:
+  v_kmh: [50, 60]
+  types: [flood, silent_perception, suspend_aeb, busoff_aeb, spoof_aeb]
+false_alarms:
+  v_kmh: 50
+  duration_s: 30
+  seeds: [201, 202, 203, 204, 205, 206, 207, 208, 209, 210]
+  loss: [0.001, 0.01]           # benign frame loss (chosen)
+  online_logs:
+    - results/online_exp/normal_600s/can.log
+    - results/online_exp/normal_3600s/can.log
