@@ -1,4 +1,4 @@
-.PHONY: setup test lint dbc theory sim-baseline experiments figures demo-2d demo-carla gateway-bench budget experiments-online clean-results
+.PHONY: setup test lint dbc theory sim-baseline experiments figures demo-2d demo-carla demo-attack experiments-loop gateway-bench budget experiments-online clean-results
 
 UV ?= uv
 
@@ -23,6 +23,7 @@ sim-baseline:
 	$(UV) run python -m canav.experiments.run --config config/experiments/E0_baseline.yaml --engine sim --seeds 1 --print
 
 JOBS ?= 4
+LOOP_JOBS ?= 6
 
 budget:  # AEB chain end-to-end budget
 	$(UV) run python -m canav.timing.budget
@@ -39,6 +40,11 @@ experiments-online: budget  # requires: vcan0 up; sim2d E0, E7 drop/silent at Co
 	$(UV) run python -m canav.analysis.detector
 	$(UV) run python -m canav.analysis.criteria
 
+experiments-loop:  # closed-loop experiments N1-N4 (about 1 h on 6 cores), then tables, figures, docs
+	$(UV) run python -m canav.experiments.loop_run --jobs $(LOOP_JOBS) --config config/experiments/N1_attacks.yaml config/experiments/N2_deadline.yaml config/experiments/N4_design.yaml
+	$(UV) run python -m canav.experiments.loop_detect --jobs $(LOOP_JOBS) --config config/experiments/N3_detector.yaml
+	$(UV) run python -m canav.analysis.loop
+
 figures:  # report/figures/*.png + docs/results.md (after make experiments)
 	$(UV) run python -m canav.analysis.figures
 	$(UV) run python -m canav.analysis.results_doc
@@ -48,6 +54,9 @@ demo-2d:
 
 demo-carla:  # requires: CARLA 0.9.16 server running
 	$(UV) run --extra carla python scripts/launch_stack.py --backend carla --iface vcan0 --duration 300
+
+demo-attack:  # requires: scripts/start_carla.sh running; scenes A/B/C (no attack, attack, attack + detection)
+	$(UV) run --extra carla --extra viz python scripts/demo_carla.py
 
 gateway-bench:  # requires: vcan0 up; ~3 min: gateway latency vs batching, monitor vs canbusload
 	$(UV) run python scripts/measure_gateway.py --window 15

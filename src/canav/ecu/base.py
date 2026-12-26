@@ -16,6 +16,7 @@ import random
 import threading
 import time
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, fields
 from pathlib import Path
 
@@ -125,8 +126,10 @@ class EcuBase:
         fault: FaultConfig | None = None,
         state_port: int | None = None,
         seed: int = 0,
+        clock: Callable[[], int] = time.monotonic_ns,
     ):
         self.name = name
+        self.clock = clock  # int ns; the closed-loop simulation passes the SimPy time
         self.bus = bus
         self.db = db
         self.params = params
@@ -151,7 +154,7 @@ class EcuBase:
         self.stats: Counter[str] = Counter()
         self._delayed: list[tuple[int, int, can.Message, str, int, dict | None]] = []
         self._seq = itertools.count()
-        self._t_start = time.monotonic_ns()
+        self._t_start = self.clock()
 
     @classmethod
     def can_filters(cls, name: str, db) -> list[dict]:
@@ -189,7 +192,7 @@ class EcuBase:
         msg = self.tx_msgs[name]
         counter = self.tx_counter[name]
         self.tx_counter[name] = e2e.next_counter(counter)
-        now = time.monotonic_ns()
+        now = self.clock()
         if (
             self.fault.silent_after_s is not None
             and now - self._t_start >= self.fault.silent_after_s * 1e9
@@ -218,13 +221,13 @@ class EcuBase:
             self._transmit(frame, name, counter, src)
 
     def _transmit(self, frame: can.Message, name: str, counter: int, src: dict | None) -> None:
-        t = time.monotonic_ns()
+        t = self.clock()
         self.bus.send(frame)
         self.log.write(t, "tx", name, counter, src)
         self.stats["tx"] += 1
 
     def _handle_rx(self, frame: can.Message) -> None:
-        t = time.monotonic_ns()
+        t = self.clock()
         msg = self.rx_msgs.get(frame.arbitration_id)
         if msg is None or frame.is_error_frame or frame.is_remote_frame:
             return

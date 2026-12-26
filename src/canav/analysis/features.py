@@ -76,6 +76,7 @@ def window_features(
     window_s: float = WINDOW_S,
     errors: pd.DataFrame | None = None,
     queue: pd.DataFrame | None = None,
+    periods: dict[int, float] | None = None,  # IDs on this bus; default: every periodic ID
 ) -> pd.DataFrame:
     w = round(window_s * 1e9)
     n_win = (t_end - t_start) // w
@@ -139,7 +140,7 @@ def window_features(
             out[col] = 0.0
             out.loc[s.index, col] = s.to_numpy() / 1e9
 
-    periods = periodic_ids(db)
+    periods = periods or periodic_ids(db)
     gap_ratio = np.zeros(n_win)
     count_ratio = []
     cols = {}

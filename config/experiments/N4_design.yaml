@@ -1,0 +1,36 @@
+# N4: which network design leaves the most time to detect. For every design: chain latency
+# without attack (l0), longest admissible detection time, and the time the per-frame rules
+# (missing frame > 2.5 T, unknown ID, E2E errors) need, through N3's detector code.
+name: N4
+seeds: 30
+parts:
+  design:
+    mode: deadline
+    case: {v_kmh: 60, attack: {}, network: {}}
+    sweep:
+      case.attack.type: [suspend_aeb, silent_perception]
+      case.network:
+        - {}                                    # baseline: safety_first, 500 kbit/s, 50 ms
+        - {scheme: naive}
+        - {bitrate: 250000}
+        - {bitrate: 1000000}
+        - {obj_period: 0.02}
+        - {obj_period: 0.01}
+        - &two_bus
+          topology:
+            buses: {chassis: null, adas: null}
+            gateway_delay: 0.0005
+            nodes: {ChassisSensors: chassis, Control: chassis, SteeringActuator: chassis,
+                    ThrottleBrakeActuator: chassis, AEB: chassis, Perception: adas,
+                    Planning: adas, BodyHMI: adas, GNSS: adas}
+  # Flood from a compromised node. One bus: it reaches everything. Two buses, attacker on the
+  # ADAS side: the gateway forwards only the listed IDs, so the flood stays off the chassis bus
+  # and blocks the ObjectList frames instead.
+  flood_one_bus:
+    mode: deadline
+    case: {v_kmh: 60, attack: {type: flood}, network: {}}
+    sweep: {case.v_kmh: [50, 60]}
+  flood_adas:
+    mode: deadline
+    case: {v_kmh: 60, onset_ref: obj, attack: {type: flood, bus: adas}, network: *two_bus}
+    sweep: {case.v_kmh: [50, 60]}

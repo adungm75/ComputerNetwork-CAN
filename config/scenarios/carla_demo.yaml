@@ -1,0 +1,39 @@
+# CARLA demo of the AEB / CAN attack scenario (scripts/demo_carla.py): one 170 m straight of
+# Town02 between two junctions, a broken-down car in the lane, oncoming traffic and people on
+# both sidewalks. Values are scenario PARAMETERS (chosen) unless marked "measured".
+dt: 0.04                     # vehicle step [s] = 25 frames/s
+host: localhost
+port: 2000
+timeout: 60.0
+tm_port: 8000
+map: Town02_Opt
+map_layers: [Ground, Buildings, Foliage]
+seed: 1
+v_kmh: 50.0                  # cruise speed; L_max(50 km/h) = 343 ms
+start: [178.0, 105.42]       # CARLA x, y; the lane runs towards -x
+goal: [10.0, 105.42]
+obstacle_s: 125.0            # rear edge of the stopped car, along the route [m]
+ego_blueprint: vehicle.lincoln.mkz_2020
+obstacle_blueprint: vehicle.tesla.model3
+object_range: 60.0
+oncoming_x: [14.0, 45.0, 75.0, 105.0]     # cars on the opposite lane (y = 109.42), autopilot
+oncoming_y: 109.42
+walkers:                     # [x, y, direction along x]; sidewalks beside the 8 m road
+  - [160.0, 101.6, -1]
+  - [120.0, 101.4, -1]
+  - [95.0, 101.6, 1]
+  - [70.0, 101.4, 1]
+  - [140.0, 113.4, -1]
+  - [100.0, 113.6, 1]
+  - [75.0, 113.4, -1]
+  - [50.0, 113.6, 1]
+walker_speed: 1.4
+vehicle:                     # measured from the CARLA physics control of the ego
+  length: 4.892
+  width: 1.837
+  rear_to_center: 1.382
+# Brake calibration (scripts/demo_carla.py --calibrate, from 50 km/h): the default brakes and engine
+# drag stop the car far harder than the 6 m/s^2 the AEB asks for.
+max_brake_torque: 1230.0
+engine_drag: 0.05            # damping_rate_zero_throttle_clutch_engaged
+b_max: 8.0                   # [m/s^2] at brake = 1, for the ECUs

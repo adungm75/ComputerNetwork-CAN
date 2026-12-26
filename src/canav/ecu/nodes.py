@@ -337,7 +337,13 @@ class SteeringActuator(_Actuator):
 
 
 class ThrottleBrakeActuator(_Actuator):
-    """Applies ThrottleBrake_Cmd; an active AEB_BrakeRequest overrides (throttle 0, brake)."""
+    """Applies ThrottleBrake_Cmd; an active AEB_BrakeRequest overrides (throttle 0, brake).
+
+    :meth:`raise_alarm` (optional, nothing calls it online) is the reaction to a detected bus
+    anomaly: brake locally at ``decel`` from then on, whatever arrives on the bus.
+    """
+
+    alarm_decel: float | None = None
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -354,6 +360,10 @@ class ThrottleBrakeActuator(_Actuator):
             if self.aeb[0]:
                 self.apply(t_ns)
 
+    def raise_alarm(self, decel: float, t_ns: int) -> None:
+        self.alarm_decel = decel
+        self.apply(t_ns)
+
     def apply(self, t_ns: int) -> None:
         src: dict[str, int | None] = {}
         if self.cmd is not None and not self.stale(self.cmd[3], t_ns):
@@ -366,6 +376,9 @@ class ThrottleBrakeActuator(_Actuator):
             throttle = 0.0
             brake = max(brake, aeb[1] / self.veh["b_max"])
             src["AEB_BrakeRequest"] = aeb[2]
+        if self.alarm_decel is not None:
+            throttle = 0.0
+            brake = max(brake, self.alarm_decel / self.veh["b_max"])
         self.forward(counter, throttle=throttle, brake=min(brake, 1.0))
         self.log.write(t_ns, "use", "ThrottleBrake", counter, src)
 
