@@ -7,7 +7,7 @@ breaking points are taken from.
 
 Per variant, over all seeds (a variant fails if any seed fails):
 
-- ``theory_ok``: every periodic message (incl. synthetic and gateway copies) has a Davis
+- ``theory_ok``: every periodic message (incl. synthetic and gateway copies) has a finite
   WCRT and WCRT <= D;
 - ``sim_ok``: every message R_max <= D and no instance overwritten (an overwrite means the
   previous instance was not sent before the next release, i.e. R > T >= D);
@@ -31,10 +31,6 @@ import pandas as pd
 
 from canav.analysis.tables import read_table
 
-LOAD_THRESHOLD = 0.50  # CiA "Designing a CAN network" (rule of thumb), level chosen
-LOAD_REFERENCE = 0.70  # SAE J1939 / CANopen practice, reported without verdict
-SRC_LOAD = 'CiA "Designing a CAN network" (rule of thumb; level chosen for this project)'
-SRC_REF = "SAE J1939 / CANopen practice (rule of thumb; reference only)"
 SRC_D = "D = T (chosen); AEB chain D from results/budget/aeb_budget.json"
 SRC_E2E = "chain e2e limit (0.6 + 0.2) x L_max at design speed (aeb_budget.json; chosen split)"
 SRC_WD = "safe state after > 3 missed cycles (watchdog_cycles = 3)"
@@ -151,7 +147,7 @@ def build(
         add(
             1,
             "E0",
-            "Davis WCRT <= D, all periodic IDs",
+            "WCRT <= D, all periodic IDs",
             f"{int((th['wcrt'] <= th['deadline']).sum())}/{len(th)} IDs, min slack {_ms(slack)}",
             "R <= D",
             SRC_D,
@@ -264,24 +260,6 @@ def build(
             "all R <= D",
             SRC_D + "; synthetic messages excluded",
             f"breaking point at {best_r} ({text_r})",
-        )
-        add(
-            2,
-            "E4",
-            "highest schedulable load vs 50 % rule of thumb",
-            meas,
-            f">= {LOAD_THRESHOLD:.0%}",
-            SRC_LOAD,
-            pf(best is not None and best >= LOAD_THRESHOLD),
-        )
-        add(
-            2,
-            "E4",
-            "highest schedulable load vs 70 % reference",
-            meas,
-            f"{LOAD_REFERENCE:.0%}",
-            SRC_REF,
-            "n/a (reference: " + ("above" if best and best >= LOAD_REFERENCE else "below") + ")",
         )
 
     e5 = v[v["experiment"] == "E5"]

@@ -72,7 +72,7 @@ Khóa biến thể mạng (`canav.experiments.variants`, áp theo thứ tự):
 ## Tiêu chí (`canav.analysis.criteria`)
 
 Mỗi biến thể được xét trên mọi seed (một seed trượt là biến thể trượt):
-- **theory_ok**: mọi message định kỳ (cả tổng hợp, cả bản sao) có WCRT Davis và WCRT ≤ D.
+- **theory_ok**: mọi message định kỳ (cả tổng hợp, cả bản sao) có WCRT hữu hạn và WCRT ≤ D.
 - **sim_ok**: mọi message có R_max ≤ D và không instance nào bị ghi đè (ghi đè nghĩa là instance trước
   chưa gửi được trước lần phát kế tiếp, tức R > T ≥ D).
 - **Chuỗi AEB**: ObjectList_k và AEB_BrakeRequest (cả bản sao) đạt hai điều trên, và e2e mô phỏng
@@ -81,7 +81,7 @@ Mỗi biến thể được xét trên mọi seed (một seed trượt là biế
 - **Budget** (`results/budget/aeb_budget.json`): L_max(v) = TTC − v/(2a), TTC và a = `decel_req`
   từ `ecu_params.yaml`; chia 60/20/20 % (advisor); phần mạng chia đều 2 hop (chọn); D mỗi hop chặn
   ở T (chọn). Tốc độ thiết kế 60 km/h (chọn: đầu trên dải quét của advisor).
-- E4: tải cao nhất đạt mọi deadline so với 50 % (có verdict) và 70 % (chỉ tham chiếu).
+- E4: tải cao nhất đạt mọi deadline.
 - E2E: sim — số instance mất nằm giữa hai frame nhận được (đếm chính xác theo số thứ tự)
   so với số khoảng trống counter; online — số chuỗi drop của Control so với `counter_err` ở
   actuator; Control im lặng → thời gian tới safe state > 3 chu kỳ.
@@ -92,7 +92,7 @@ Mỗi biến thể được xét trên mọi seed (một seed trượt là biế
   1 frame thì AEB vẫn có origin mới từ 7 frame còn lại. Vì vậy E7_drop không làm chuỗi AEB trượt
   trong dải quét, dù thông tin của vật trong frame bị mất đã cũ thêm một chu kỳ. Mất frame được đánh
   giá riêng ở tiêu chí 4.
-- **Davis vs mô phỏng**: Davis tính tức thời tới hạn (mọi message phát cùng lúc); mô phỏng dùng
+- **WCRT vs mô phỏng**: WCRT tính tức thời tới hạn (mọi message phát cùng lúc); mô phỏng dùng
   offset ngẫu nhiên nên R_max mô phỏng thường thấp hơn nhiều (E3/E4 trượt ở lý thuyết trước).
 - **Tốc độ thiết kế**: D chuỗi AEB (11.1 ms mỗi hop, giới hạn e2e) phụ thuộc mạnh vào tốc độ thiết
   kế; ở tốc độ thấp hơn budget lớn hơn và D = T.

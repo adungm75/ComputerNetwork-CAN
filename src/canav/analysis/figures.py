@@ -166,7 +166,7 @@ def fig_response_times(s: pd.DataFrame):
     x = np.arange(len(g))
     ax.vlines(x, g["r_mean"] * 1e3, g["r_max"] * 1e3, color=S1, linewidth=2)
     ax.plot(x, g["r_max"] * 1e3, "o", color=S1, label="SimPy R: mean-max (5 seeds)")
-    ax.plot(x, g["wcrt"] * 1e3, "_", color=S2, markersize=14, markeredgewidth=2, label="Davis WCRT")
+    ax.plot(x, g["wcrt"] * 1e3, "_", color=S2, markersize=14, markeredgewidth=2, label="WCRT")
     ax.plot(x, g["d"] * 1e3, "v", color=INK2, markersize=6, label="deadline D")
     ax.set_yscale("log")
     ax.set_xticks(
@@ -177,7 +177,7 @@ def fig_response_times(s: pd.DataFrame):
         fontsize=7,
     )
     ax.set_ylabel("response time [ms] (log)")
-    ax.set_title("E0: simulated response time vs Davis WCRT and deadline, per CAN ID")
+    ax.set_title("E0: simulated response time vs WCRT and deadline, per CAN ID")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.42), ncol=3)
     return fig, g.to_dict(orient="index")
 
@@ -226,7 +226,7 @@ def fig_id_scheme(s: pd.DataFrame, d_aeb: float):
     e3["load"] = _param(e3, "network.target_load")
     fig, axes = plt.subplots(1, 2, figsize=(8, 3.4), sharey=True)
     out = {}
-    for ax, col, title in ((axes[0], "wcrt", "Davis WCRT"), (axes[1], "R_max", "SimPy max R")):
+    for ax, col, title in ((axes[0], "wcrt", "WCRT"), (axes[1], "R_max", "SimPy max R")):
         for scheme, color, mk in (("safety_first", S1, "o"), ("naive", S2, "s")):
             g = e3[e3["scheme"] == scheme].groupby("load")[col].max() * 1e3
             ax.plot(g.index * 100, g.to_numpy(), color=color, marker=mk, label=scheme)

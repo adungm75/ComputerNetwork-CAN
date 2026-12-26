@@ -11,11 +11,11 @@ giới hạn: `docs/experiments.md`.
 - Tải lý thuyết (stuffing worst-case) của ma trận baseline là 70.3 % ở 125 kbit/s, 17.58 % ở 500 kbit/s và 8.79 % ở 1 Mbit/s, tỉ lệ nghịch với bitrate.
 - SimPy (trung bình 5 seed) lệch lý thuyết tối đa 0.0077 điểm phần trăm. Log candump trên vcan0 (E0 online) cho 17.56 % ở 500 kbit/s.
 
-## Hình 2. Thời gian đáp ứng từng ID so với WCRT và deadline (E0)
+## Hình 2. Kiểm chứng mô hình: thời gian đáp ứng từng ID so với WCRT và deadline (E0)
 
-![Thời gian đáp ứng từng ID so với WCRT và deadline (E0)](../report/figures/fig2_response_times.png)
+![Kiểm chứng mô hình: thời gian đáp ứng từng ID so với WCRT và deadline (E0)](../report/figures/fig2_response_times.png)
 
-- 18/18 ID có R_max mô phỏng ≤ WCRT Davis; R_max/D lớn nhất là 0.246 và độ dư nhỏ nhất D − WCRT là 7.30 ms.
+- 18/18 ID có R_max mô phỏng ≤ WCRT; R_max/D lớn nhất là 0.246 và độ dư nhỏ nhất D − WCRT là 7.30 ms.
 - ObjectList_k mang D = 11.11 ms (budget chuỗi AEB ở 60 km/h) thay vì T = 50 ms; mọi ID khác D = T.
 
 ## Hình 3. Độ trễ theo tải và lớp ưu tiên (E4)
@@ -72,7 +72,7 @@ giới hạn: `docs/experiments.md`.
 
 | # | Thí nghiệm | Mục | Đo được | Ngưỡng | Kết luận |
 |---|---|---|---|---|---|
-| 1 | E0 | Davis WCRT <= D, all periodic IDs | 18/18 IDs, min slack 7.301 ms | R <= D | pass |
+| 1 | E0 | WCRT <= D, all periodic IDs | 18/18 IDs, min slack 7.301 ms | R <= D | pass |
 | 1 | E0 | simulated max R <= D, all IDs (5 seeds) | max R/D = 0.246 | R <= D | pass |
 | 1 | E0 | AEB chain: per-hop R <= D (theory + sim) | theory pass, sim pass | D(ObjectList_k) = 11.111 ms, D(AEB_BrakeRequest) = 10.000 ms | pass |
 | 1 | E0 | AEB chain e2e (sim, sensing origin -> AEB_BrakeRequest on bus) | 50.460 ms | <= 88.889 ms | pass |
@@ -82,8 +82,6 @@ giới hạn: `docs/experiments.md`.
 | 3 | E3 | configurations where the AEB chain misses its deadline (('network.scheme', 'network.target_load')) | scheme=naive,target_load=0.9: theory | per-hop D, e2e <= 88.889 ms | breaking point at: scheme=naive,target_load=0.9 |
 | 3 | E4 | highest load with every deadline met (theory + sim) | 50 % (theoretical worst-case load) | all R <= D | breaking point at 0.5 (breaking point between 0.5 and 0.7) |
 | 3 | E4 | highest load with every matrix (non-synthetic) message deadline met | 110 % | all R <= D | breaking point at 1.1 (none in sweep (all pass up to 1.1)) |
-| 2 | E4 | highest schedulable load vs 50 % rule of thumb | 50 % (theoretical worst-case load) | >= 50% | pass |
-| 2 | E4 | highest schedulable load vs 70 % reference | 50 % (theoretical worst-case load) | 70% | n/a (reference: below) |
 | 3 | E5 | forward delay at which the AEB chain misses (AEB on adas) | max e2e 51.650 ms | e2e <= 88.889 ms | none in sweep (all pass up to 0.001) |
 | 3 | E5 | forward delay at which the AEB chain misses (AEB on chassis) | max e2e 50.196 ms | e2e <= 88.889 ms | none in sweep (all pass up to 0.001) |
 | 3 | E7_drop | highest fault rate before AEB chain miss or bus-off | no failure | AEB chain ok and no bus-off | none in sweep (all pass up to 0.1) |

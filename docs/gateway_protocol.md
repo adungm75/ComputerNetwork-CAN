@@ -79,7 +79,7 @@ DATA, `seq` = 5, 2 record (dữ liệu minh họa, sinh bằng `encode()`):
 - Mất gói UDP: tổng các khoảng trống `seq` (có xử lý quay vòng 2³²); datagram có `seq` cũ hơn
   được đếm là đảo thứ tự.
 - Tải bus của monitor: cộng số bit của từng frame theo cửa sổ 1 s **theo `t_rx_ns`** (không theo
-  lúc datagram tới), công thức worst-case Davis và stuffing thực tế giống `canav.timing`.
+  lúc datagram tới), công thức stuffing worst-case và stuffing thực tế giống `canav.timing`.
 - Đo: `scripts/measure_gateway.py` (`make gateway-bench`) chạy stack sim2d trên vcan0 làm nguồn
   lưu lượng, rồi lần lượt batch 1/8/32 × timeout 1/5 ms, mỗi cấu hình 15 s, đồng thời chạy
   `canbusload` (worst-case và `-e`). Kết quả: `report/tables/gateway_latency.csv`,

@@ -71,9 +71,9 @@ def build(results: Path, tables: Path) -> str:
     fig(
         2,
         "fig2_response_times",
-        "Thời gian đáp ứng từng ID so với WCRT và deadline (E0)",
+        "Kiểm chứng mô hình: thời gian đáp ứng từng ID so với WCRT và deadline (E0)",
         [
-            f"- {within}/{len(g)} ID có R_max mô phỏng ≤ WCRT Davis; R_max/D lớn nhất là {ratio:.3f} và "
+            f"- {within}/{len(g)} ID có R_max mô phỏng ≤ WCRT; R_max/D lớn nhất là {ratio:.3f} và "
             f"độ dư nhỏ nhất D − WCRT là {_ms((g['d'] - g['w']).min())}.",
             f"- ObjectList_k mang D = {_ms(budget['deadlines_s']['ObjectList_0'])} (budget chuỗi AEB ở "
             f"{budget['v_kmh']:.0f} km/h) thay vì T = 50 ms; mọi ID khác D = T.",

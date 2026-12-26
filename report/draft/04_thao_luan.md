@@ -7,9 +7,9 @@
 - **Gán ưu tiên quan trọng hơn bitrate dư**: ở cùng tải, chỉ đổi ID của AEB_BrakeRequest từ 0x010 sang
   0x600 đã làm chuỗi an toàn trượt deadline ở 90 % tải (E3), trong khi `safety_first` gần như miễn nhiễm
   với tải. Message an toàn nên nhận ID nhỏ nhất, độc lập với node gửi.
-- **Ngưỡng tải 50 % là hợp lý cho ma trận này**: tải cao nhất còn đạt mọi deadline đúng bằng 50 % (E4);
-  vượt đó, message ưu tiên thấp với chu kỳ ngắn là thứ trượt đầu tiên. Quy tắc kinh nghiệm không thay
-  được phân tích WCRT vì kết quả phụ thuộc chu kỳ và ưu tiên của từng message.
+- **Giới hạn tải phụ thuộc ma trận**: tải cao nhất còn đạt mọi deadline trong dải quét là 50 % (E4); vượt
+  đó, message ưu tiên thấp với chu kỳ ngắn trượt đầu tiên. Không có một ngưỡng tải chung thay được phân
+  tích từng message, vì kết quả phụ thuộc chu kỳ và ưu tiên.
 - **Budget end-to-end mới là ràng buộc thật**: với chuỗi AEB, tuổi dữ liệu do lấy mẫu (chu kỳ 50 ms của
   ObjectList) chiếm phần lớn budget; độ trễ trên CAN chỉ vài trăm µs. Gấp đôi chu kỳ (E2) hoặc thêm trễ
   phần mềm 20 ms (E7) làm trượt budget trong khi mạng vẫn rảnh.

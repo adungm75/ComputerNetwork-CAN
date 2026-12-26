@@ -4,12 +4,13 @@
 
 ## 2.1 Phân tích thời gian
 
-- Số bit của frame cổ điển 11 bit với stuffing worst-case (Davis và cộng sự 2007):
+- Số bit của frame cổ điển 11 bit với stuffing worst-case:
   `bits = 34 + 8s + 13 + ⌊(34 + 8s − 1)/4⌋` (4 byte: 95 bit, 8 byte: 135 bit); tùy chọn đếm stuffing
   thực tế bằng cách dựng chuỗi bit và CRC-15.
-- Tải lý thuyết U = Σ C/T. Thời gian đáp ứng xấu nhất theo Davis, Burns, Bril, Lukkien (2007): blocking
+- Tải lý thuyết U = Σ C/T. Thời gian đáp ứng xấu nhất (WCRT) theo phương pháp dùng trong CANASTA
+  (Ikumapayi và cộng sự 2023) và Berisa (2024), công thức gốc của Davis và cộng sự (2007): blocking
   của frame ưu tiên thấp dài nhất, busy period, xét mọi instance trong busy period; tính bằng phân số
-  chính xác. Kiểm chứng bằng ví dụ trong bài báo (R_A/B/C = 2.0/3.0/3.5 ms).
+  chính xác. Kiểm chứng bằng ví dụ ba message (R_A/B/C = 2.0/3.0/3.5 ms).
 
 ## 2.2 Mô hình SimPy
 
@@ -19,7 +20,9 @@
   truyền lại), TEC +8/−1, error-passive > 127, bus-off > 255, phục hồi sau 128 × 11 bit.
 - Chuỗi nhân quả: task tiêu thụ (Control, AEB, Planning) có chu kỳ và thời gian thực thi; output
   mang `origin_ts` mới nhất của input → e2e = lúc gửi xong − origin. Thời gian thực thi là **giả định**.
-- Kiểm chứng: với offset 0, max R mô phỏng ≤ WCRT Davis ở mọi ID; tải mô phỏng khớp lý thuyết.
+- Kiểm chứng mô hình (E0, Hình 2; không phải đóng góp của bài): tải mô phỏng và lý thuyết cùng 17.58 % ở
+  500 kbit/s, log candump trên vcan0 17.56 %; R_max ≤ WCRT ở cả 18/18 ID. Cách kết hợp mô phỏng với WCRT
+  cho CAN đã có ở Chung và Lee (2026); ở đây chỉ dùng để tin được mô hình trong các thí nghiệm sau.
 
 ## 2.3 Chỉ số
 
@@ -45,13 +48,12 @@ Tải tổng hợp: frame 8 byte, chu kỳ 10 ms, mỗi message một node, ID c
 
 ## 2.5 Tiêu chí đánh giá
 
-- **Deadline**: R ≤ D cho mọi ID, cả WCRT Davis và max R mô phỏng; D = T mặc định (giả định, với
+- **Deadline**: R ≤ D cho mọi ID, cả WCRT và max R mô phỏng; D = T mặc định (giả định, với
   overwrite thì R > T nghĩa là mất instance).
 - **Chuỗi AEB**: budget end-to-end `L_max(v) = TTC − v/(2a)` (TTC 1.5 s, a = 6 m/s² lệnh AEB), tinh thần
   FTTI của ISO 26262 và cách chia budget từng chặng của AUTOSAR. Chia 60 % cảm biến/quyết định, 20 %
   mạng, 20 % ECU phanh (giảng viên); phần mạng chia đều 2 chặng CAN; tốc độ thiết kế 60 km/h (chọn).
-- **Tải**: tải cao nhất còn đạt mọi deadline so với ngưỡng kinh nghiệm 50 % (CiA) và tham chiếu 70 %
-  (thực hành J1939/CANopen) — quy tắc kinh nghiệm, không phải chuẩn bắt buộc.
+- **Tải**: tải cao nhất còn đạt mọi deadline.
 - **Breaking point**: báo dưới dạng khoảng giữa giá trị đạt cuối và trượt đầu; một seed trượt là trượt.
 - **E2E**: baseline 0 lỗi; mọi lỗi tiêm vào phải bị phát hiện; actuator vào trạng thái an toàn sau
   giới hạn watchdog.

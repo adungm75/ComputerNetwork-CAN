@@ -4,12 +4,12 @@
 > `report/tables/*.csv`. Hình: `report/figures/`.
 > Khi chạy lại thí nghiệm, cập nhật chương này theo `docs/results.md`.
 
-## 3.1 Baseline (E0)
+## 3.1 Điểm vận hành gốc
 
-- Lý thuyết: tải 17.58 % ở 500 kbit/s; 18/18 ID có WCRT ≤ D, độ dư nhỏ nhất 7.30 ms. SimPy (5 seed):
-  max R/D = 0.246, R_max ≤ WCRT ở mọi ID; e2e chuỗi AEB 50.46 ms ≤ giới hạn 88.89 ms (Hình 2).
-- Online trên vcan0 (sim2d): xe về đích, 0 va chạm, 0 lỗi CRC/counter; tải từ log candump 17.56 %
-  (Hình 1), khớp `canbusload` (Phase 3, Phase 5: monitor lệch `canbusload` ≤ 0.07 %).
+Kiểm chứng mô hình với lý thuyết nằm ở mục 2.2. Mục này chỉ nêu mốc để so sánh các thí nghiệm sau.
+
+- SimPy (5 seed): e2e chuỗi AEB 50.46 ms ≤ giới hạn 88.89 ms, mọi deadline đạt.
+- Online trên vcan0 (sim2d): xe về đích, 0 va chạm, 0 lỗi CRC/counter.
 - CARLA Town02: xe về đích chỉ bằng lệnh qua CAN, 0 va chạm, sai lệch ngang RMS 0.24–0.27 m qua 3 lần
   chạy (Phase 4).
 
@@ -17,10 +17,10 @@
 
 - **Bitrate (E1, Hình 1)**: tải tỉ lệ nghịch với bitrate (70.3 % ở 125 kbit/s). Breaking point giữa
   250 và 125 kbit/s: ở 125 kbit/s ObjectList_5..7 có WCRT 17.5–19.7 ms vượt D = 11.1 ms của chuỗi AEB.
-- **Tải (E4, Hình 3)**: tải cao nhất còn đạt mọi deadline là 50 % (đạt ngưỡng kinh nghiệm 50 %, dưới
-  mốc tham chiếu 70 %). Ở 70 % chỉ một message tổng hợp ưu tiên thấp có WCRT 10.02 ms > 10 ms; nếu chỉ
+- **Tải (E4, Hình 3)**: tải cao nhất còn đạt mọi deadline là 50 %.
+  Ở 70 % chỉ một message tổng hợp ưu tiên thấp có WCRT 10.02 ms > 10 ms; nếu chỉ
   xét message của ma trận thì mọi deadline đạt tới 110 %. Lớp ưu tiên cao gần như không bị ảnh hưởng
-  (p99 0.47 → 0.72 ms), lớp thấp tăng tới 19.25 ms và từ 100 % bắt đầu bị ghi đè.
+  (p99 0.47 → 0.72 ms), lớp thấp tăng tới 19.25 ms và từ 90 % bắt đầu bị ghi đè.
 - **Chu kỳ và DLC (E2)**: chuỗi AEB chỉ trượt khi nhân chu kỳ ×2 (e2e ~99 ms > 88.9 ms, do tuổi dữ
   liệu ObjectList 100 ms), với cả DLC 4 và 8; DLC hầu như không ảnh hưởng.
 
@@ -28,7 +28,7 @@
 
 - **E3 (Hình 4)**: với `naive` (AEB 0x600), WCRT của AEB_BrakeRequest tăng 5.43 → 10.02 ms khi tải
   30 → 90 %, trượt D = 10 ms ở 90 %; với `safety_first` giữ 0.46 ms. Mô phỏng (offset ngẫu nhiên) chỉ
-  đạt 6.73 ms ở 90 %: trường hợp xấu nhất của Davis hiếm khi xảy ra nhưng là giới hạn phải thiết kế.
+  đạt 6.73 ms ở 90 %: trường hợp xấu nhất hiếm khi xảy ra nhưng là giới hạn phải thiết kế.
 - **E5 (Hình 5)**: hai bus không làm chuỗi AEB trượt trong dải trễ gateway 0.1–1 ms. Đặt AEB ở bus
   chassis còn giảm e2e (50.20 ms so với 50.46 ms một bus); đặt ở bus ADAS thì e2e tăng theo trễ gateway
   (tới 51.65 ms).

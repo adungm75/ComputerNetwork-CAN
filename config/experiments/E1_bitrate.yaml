@@ -1,5 +1,5 @@
 # E1 (P0): bitrate sweep. Verdict: lowest bitrate where every
-# deadline holds (Davis WCRT and simulated max R).
+# deadline holds (WCRT and simulated max R).
 base: config/experiments/E0_baseline.yaml
 name: E1
 description: Bitrate 125/250/500/1000 kbit/s, otherwise E0.

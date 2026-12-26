@@ -1,0 +1,47 @@
+# Khảo sát tài liệu 2020–2026
+
+Cập nhật 2026-12-26. Mức đọc: **[A]** đã đọc nội dung (toàn văn hoặc phần lớn), **[B]** mới đọc tóm tắt
+hoặc trích đoạn tìm kiếm, cần đọc toàn văn trước khi trích số liệu. Thông tin xuất bản đã đối chiếu
+Crossref, trừ các mục ghi "preprint" hoặc "SBRC".
+
+## Vòng kín CAN và an toàn xe
+| Bài | Mức | Nội dung | Áp dụng vào dự án |
+|---|---|---|---|
+| Ruan và cộng sự, *Assessing Safety of Adaptive Cruise Control Systems Under CAN Denial-of-Service Attacks*, IEEE TMC 25(11), 2026, [10.1109/tmc.2026.3712178](https://doi.org/10.1109/tmc.2026.3712178) | B | OpenPilot + CARLA, CAN ảo có phân xử, DoS lên ACC, báo động ~50 ms | Đối thủ gần nhất; so sánh trực tiếp. Khác biệt: AEB, nhiều loại lỗi, thời hạn phát hiện |
+| Luz, Ventura, Campelo, *Yes, CARLA CAN*, SBRC 2026, [10.5753/sbrc_estendido.2026.23250](https://doi.org/10.5753/sbrc_estendido.2026.23250) | B | CARLA + CAN ảo, IDS theo chu kỳ | So sánh nền tảng |
+| Gautham và cộng sự, *STPA-driven Multilevel Runtime Monitoring*, preprint 2022, [arXiv:2204.08999](https://arxiv.org/abs/2204.08999) | A | Trễ gói CAN tới AEB làm TTC tính muộn; giám sát ở tầng mạng phát hiện sớm hơn tầng chức năng. Không cho số liệu trễ CAN | Cơ sở cho thí nghiệm trễ/flood với AEB; dự án bổ sung phần định lượng |
+
+## Độ trễ đầu cuối
+| Bài | Mức | Nội dung | Áp dụng |
+|---|---|---|---|
+| Günzel và cộng sự, *Compositional Timing Analysis of Asynchronized Distributed Cause-Effect Chains*, ACM TECS 22(4), 2023, [10.1145/3587036](https://doi.org/10.1145/3587036) (bản hội nghị RTAS 2021: A) | B | Định nghĩa maximum reaction time và maximum data age, các ECU không đồng bộ nối qua CAN | Thay định nghĩa e2e "origin mới nhất" (đang che mất frame ở E7_drop) |
+| Günzel và cộng sự, *End-To-End Latency of Cause-Effect Chains: A Tutorial*, ACM TECS, 2024, [10.1145/3703630](https://doi.org/10.1145/3703630) | B | Bài hướng dẫn tổng hợp | Nguồn trích định nghĩa |
+
+## Phân tích thời gian đáp ứng CAN
+| Bài | Mức | Nội dung | Áp dụng |
+|---|---|---|---|
+| Ikumapayi và cộng sự, *CANASTA*, IEEE TVT, 2023, [10.1109/tvt.2023.3258746](https://doi.org/10.1109/tvt.2023.3258746) | B | Phân tích thời gian đáp ứng cho CAN/CAN FD/CAN XL có xác thực; **có trích Davis 2007** (theo Crossref) | Nguồn hiện đại cho phương pháp WCRT |
+| Berisa, luận án licentiate, Mälardalen University, 2024 | A (phần liên quan) | Mở rộng phân tích sang CAN FD/XL; nêu nền tảng là Tindell, sửa bởi Davis và cộng sự 2007 | Như trên |
+| Chung, Lee, *A Cross-Validated DSPN and WCRT Framework*, Electronics 15(11), 2026, [10.3390/electronics15112486](https://doi.org/10.3390/electronics15112486) | A (phần lớn) | Mô phỏng + WCRT, 500 kbit/s, tải 35.9 %; bỏ qua lỗi, truyền lại, stuffing thay đổi, gateway | Rất gần phần E0 của dự án: E0 đơn thuần không còn là điểm mới. Dự án có thêm lỗi, bus-off, stuffing, gateway, vòng kín |
+
+## Tấn công và phát hiện
+| Bài | Mức | Nội dung | Áp dụng |
+|---|---|---|---|
+| Moriano và cộng sự, *Evaluating lightweight unsupervised online IDS for masquerade attacks in CAN*, JISA, 2026, [10.1016/j.jisa.2026.104392](https://doi.org/10.1016/j.jisa.2026.104392) (bản arXiv) | A | 4 IDS trên ROAD, quét độ dài/bước cửa sổ; AUC trung bình cao nhất 0.73 | Baseline so sánh; thêm tấn công masquerade; cách quét cửa sổ |
+| Verma và cộng sự, *ROAD dataset*, PLOS ONE, 2024, [10.1371/journal.pone.0296879](https://doi.org/10.1371/journal.pone.0296879) | B | Dữ liệu CAN xe thật có tấn công | Kiểm chứng ngoài |
+| Blevins và cộng sự, *Time-Based CAN Intrusion Detection Benchmark*, AutoSec 2021, [10.14722/autosec.2021.23013](https://doi.org/10.14722/autosec.2021.23013) | B | 4 phương pháp dựa trên thời gian, trên ROAD | Baseline cùng loại với luật R1–R3 |
+| Bloom, *WeepingCAN*, AutoSec 2021, [10.14722/autosec.2021.23002](https://doi.org/10.14722/autosec.2021.23002) | A | Bus-off tàng hình, thành công > 75 % | Kịch bản bus-off có chủ đích thay cho lỗi ngẫu nhiên E7 |
+| Jeong và cộng sự, *X-CANIDS*, IEEE TVT, 2024, [10.1109/tvt.2023.3327275](https://doi.org/10.1109/tvt.2023.3327275) | B | IDS theo tín hiệu, trễ xấu nhất 73.25 ms | Mốc so sánh thời gian phát hiện |
+| Subaşı, Mercimek, Electronics 15(9), 2026, [10.3390/electronics15091788](https://doi.org/10.3390/electronics15091788) | B | IDS theo luật thời gian/toàn vẹn, trễ thường < 2 ms | Mốc so sánh cho luật từng frame |
+| Ghadi và cộng sự, khảo sát IDS học máy, JBCS 32:1, 2026, [10.5753/jbcs.2026.6140](https://doi.org/10.5753/jbcs.2026.6140) | A (một phần) | Trễ và chi phí tính toán ít được báo cáo hơn độ chính xác | Lập luận cho câu hỏi nghiên cứu |
+
+## Khoảng trống (theo các tìm kiếm trên, chưa phải khảo sát hệ thống)
+Chưa thấy bài nào suy ra **thời hạn phát hiện** trên CAN từ ràng buộc tránh va chạm của AEB rồi kiểm chứng
+trong vòng kín có phân xử bus. Phải đọc toàn văn Ruan và cộng sự (2026) trước khi khẳng định.
+
+## Tài liệu cũ
+- Đã bỏ: ngưỡng tải 50 % (CiA) và 70 % (J1939/CANopen) ở E4 — quy tắc kinh nghiệm, chưa kiểm chứng nguồn.
+- Còn dùng, chỉ làm công cụ kiểm chứng: công thức WCRT của Davis và cộng sự (2007); nguồn chính khi viết là
+  CANASTA (2023) và Berisa (2024). Với ma trận baseline ở 500/250/125 kbit/s, công thức chỉ
+  xét một instance cho cùng kết quả ở mọi ID; ở ví dụ A/B/C nó cho 3.0 ms trong khi mô phỏng SimPy đạt
+  3.5 ms, tức là công thức đơn giản không an toàn trong trường hợp tổng quát.
