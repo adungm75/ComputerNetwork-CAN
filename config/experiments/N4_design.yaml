@@ -34,3 +34,10 @@ parts:
     mode: deadline
     case: {v_kmh: 60, onset_ref: obj, attack: {type: flood, bus: adas}, network: *two_bus}
     sweep: {case.v_kmh: [50, 60]}
+  # Check of the period rule g T + T_v + C <= L_max(v) (canav.analysis.loop.period_rule).
+  period:
+    mode: deadline
+    case: {attack: {type: silent_perception}, network: {}}
+    sweep:
+      case.network: [{obj_period: 0.01}, {obj_period: 0.02}, {obj_period: 0.03}, {obj_period: 0.04}, {obj_period: 0.05}]
+      case.v_kmh: [55, 58, 60, 61, 62]

@@ -50,7 +50,17 @@ from canav.vehicle.sim2d import Sim2D
 
 ECU_PARAMS = Path("config/online/ecu_params.yaml")
 SCENARIO = Path("config/scenarios/sim2d_default.yaml")
-EXEC_S = {"Control": 0.001, "AEB": 0.001, "Planning": 0.005}  # assumptions of E0_baseline.yaml
+# Task execution times: p99 of the online ECU processes over one hour, rounded up to the next ms
+# (report/tables/exec_times.csv, scripts/measure_exec.py). Measured on a PC, not on an ECU.
+EXEC_S = {
+    "ChassisSensors": 0.002,
+    "GNSS": 0.002,
+    "Perception": 0.007,
+    "Planning": 0.004,
+    "Control": 0.002,
+    "AEB": 0.001,
+    "BodyHMI": 0.002,
+}
 HOLD_S = 0.5  # speed held at v0 until the ECUs have received their first inputs
 APPROACH_S = 2.0  # time from the start to the TTC threshold (chosen)
 MAX_AFTER_S = 12.0  # a run ends at a collision, at standstill, or this long after the threshold
@@ -73,6 +83,9 @@ class Case:
     brake_ramp: float | None = None  # [m/s^3] brake build-up; None = immediate
     obstacle: bool = True
     faults: tuple = ()  # benign FaultRule dicts, e.g. ({"drop_prob": 0.001},)
+    exec_scale: float = 1.0  # multiplies EXEC_S (slower or faster processors)
+    # graded reaction: (t_ns, decel) steps at the brake ECU, decel 0 = release
+    plan: tuple = ()
 
     def key(self) -> str:
         return json.dumps(asdict(self), sort_keys=True)
@@ -92,6 +105,7 @@ class Result:
     counter_err: int = 0
     crc_err: int = 0
     frames: list[Frame] = field(default_factory=list)  # every finished frame of every bus
+    speed: list[float] = field(default_factory=list)  # [m/s] after every vehicle step
 
 
 # --------------------------------------------------------------------------- network and ECUs
@@ -198,11 +212,13 @@ class ClosedLoop:
         attack: dict | None = None,
         onset_ns: int | None = None,
         benign: tuple = (),
+        exec_scale: float = 1.0,
     ):
         self.net, self.db = _network(json.dumps(net_spec, sort_keys=True))
         self.backend, self.state = backend, state
         self.dt_ns = s_to_ns(backend.dt)
         self.attack, self.onset_ns = attack, onset_ns
+        self.exec_ns = {n: s_to_ns(t * exec_scale) for n, t in EXEC_S.items()}
         rng = random.Random(seed)
         env = self.env = simpy.Environment()
         self.logger = SimLogger()
@@ -215,7 +231,7 @@ class ClosedLoop:
         self.side.latest = state_message(0, state)
         self.t_brake = self.t_active = self.t_obj = None
         self.t_react = None
-        self._obj_rx = self._steps = 0
+        self._obj_rx = self._rx_origin = self._steps = 0
         self.errors = {"counter_err": 0, "crc_err": 0}
         self._build_gateway()
         self._build_ecus(params, rng)
@@ -268,7 +284,7 @@ class ClosedLoop:
             for name, cls in ECUS.items():
                 bus = self._bus_of(name)
                 node = self.buses[bus].attach(Node(name))
-                exec_ns = s_to_ns(EXEC_S.get(name, 0.0))
+                exec_ns = self.exec_ns.get(name, 0)
                 ecu = cls(
                     name,
                     _Tx(env, node, names, exec_ns, self.faults, masq),
@@ -291,10 +307,10 @@ class ClosedLoop:
         for bus, by_id in rx.items():
             self.buses[bus].listeners.append(functools.partial(self._deliver, by_id))
 
-    @staticmethod
-    def _deliver(by_id: dict[int, list], f: Frame) -> None:
+    def _deliver(self, by_id: dict[int, list], f: Frame) -> None:
         targets = by_id.get(f.can_id)
         if targets:
+            self._rx_origin = f.origin_ts
             m = can.Message(arbitration_id=f.can_id, data=f.data, is_extended_id=False)
             for ecu in targets:
                 ecu._handle_rx(m)
@@ -338,8 +354,6 @@ class ClosedLoop:
     def _cycles(self, ecu, offset: int):
         yield self.env.timeout(offset)
         while True:
-            if ecu.name == "Perception":
-                self._obj_release = self.env.now
             ecu.cycle(self.env.now)
             if ecu.name == "AEB" and ecu.active and self.t_active is None:
                 self.t_active, self.t_obj = self.env.now, self._obj_rx
@@ -349,14 +363,15 @@ class ClosedLoop:
         if event in self.errors:
             self.errors[event] += 1
         elif event == "rx" and ecu == "AEB":
-            self._obj_rx = self._obj_release
+            self._obj_rx = self._rx_origin + self.exec_ns.get("Perception", 0)
         elif event == "use" and self.t_brake is None and src and AEB_MSG in src:
             self.t_brake = t_ns
 
     def react(self, decel: float) -> None:
         """Detected anomaly -> local braking at the brake ECU."""
-        self.t_react = self.env.now
-        self.ecus["ThrottleBrakeActuator"].raise_alarm(decel, self.env.now)
+        if self.t_react is None:
+            self.t_react = self.env.now
+        self.ecus["ThrottleBrakeActuator"].raise_alarm(decel or None, self.env.now)
 
     def _vehicle(self):
         seq = 0
@@ -423,7 +438,7 @@ def _reference(key: str) -> Result:
 
 def reference(case: Case) -> Result:
     """The same run without attack (cached: shared by all attacks on one seed)."""
-    ref = replace(case, attack=None, detect_s=None, onset_ref=None, onset_s=-0.001)
+    ref = replace(case, attack=None, detect_s=None, onset_ref=None, onset_s=-0.001, plan=())
     return _reference(ref.key())
 
 
@@ -441,16 +456,30 @@ def run_case(case: Case, duration_s: float | None = None) -> Result:
     sc, v0 = scenario_for(case, ttc)
     veh = _Approach(sc, v0, case.brake_ramp)
     state = veh._state(veh._objects())
-    loop = ClosedLoop(case.network, veh, state, params, case.seed, case.attack, onset, case.faults)
+    loop = ClosedLoop(
+        case.network,
+        veh,
+        state,
+        params,
+        case.seed,
+        case.attack,
+        onset,
+        case.faults,
+        case.exec_scale,
+    )
     if onset is not None and case.detect_s is not None:
         ev = loop.env.timeout(onset + s_to_ns(case.detect_s))
         ev.callbacks.append(lambda _e: loop.react(case.react_decel))
+    for t, decel in case.plan:
+        ev = loop.env.timeout(t)
+        ev.callbacks.append(lambda _e, a=decel: loop.react(a))
 
     end = s_to_ns(duration_s or HOLD_S + APPROACH_S + ttc + MAX_AFTER_S)
     t_cross, gap_min, collided, v_impact = None, float("inf"), False, 0.0
-    v_prev = v0
+    v_prev, speed = v0, []
     while loop.env.now < end:
         st = loop.step()
+        speed.append(st.speed)
         if st.objects:
             o = st.objects[0]
             gap = o["x"] - o["length"] / 2 - (st.x + veh.rear_to_center + veh.length / 2)
@@ -460,7 +489,7 @@ def run_case(case: Case, duration_s: float | None = None) -> Result:
             if st.collisions:
                 collided, v_impact = True, v_prev
                 break
-        if st.speed <= 0.0 and veh.t > HOLD_S:
+        if case.obstacle and st.speed <= 0.0 and veh.t > HOLD_S:
             break
         v_prev = st.speed
     return Result(
@@ -476,6 +505,7 @@ def run_case(case: Case, duration_s: float | None = None) -> Result:
         loop.errors["counter_err"],
         loop.errors["crc_err"],
         loop.logger.frames,
+        speed,
     )
 
 

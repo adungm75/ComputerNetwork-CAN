@@ -102,7 +102,9 @@ Mỗi biến thể được xét trên mọi seed (một seed trượt là biế
   offset ngẫu nhiên nên R_max mô phỏng thường thấp hơn nhiều (E3/E4 trượt ở lý thuyết trước).
 - **Tốc độ thiết kế**: D chuỗi AEB (11.1 ms mỗi hop, giới hạn e2e) phụ thuộc mạnh vào tốc độ thiết
   kế; ở tốc độ thấp hơn budget lớn hơn và D = T.
-- Thời gian thực thi task trong SimPy là giả định (E0), chưa thay bằng số đo online.
+- Thời gian thực thi task trong E0–E9 là giả định (Control/AEB 1 ms, Planning 5 ms, cảm biến 0). Số đo online
+  (`report/tables/exec_times.csv`, p99): AEB 0.65 ms và Planning 3.1 ms nằm trong giả định, Control 1.1 ms vượt
+  nhẹ, Perception 6.0 ms trong khi giả định là 0. Vòng kín N1–N5 đã dùng số đo; E0–E9 giữ nguyên.
 - Tốc độ tránh va chạm tối đa khi có drop/trễ ở Control/AEB chưa chạy trên tầng online: kịch bản sim2d ở đó
   (người đi bộ xuất hiện ở 12 m, xe giảm tốc khi qua xe đỗ) giới hạn kết quả trước cả mạng. Va chạm theo tốc
   độ dưới tấn công được đo ở phần vòng kín (N1–N4).
@@ -180,7 +182,9 @@ Mã: `canav.experiments.closed_loop` (mô hình), `loop_run` (N1, N2, N4), `loop
   lực cản lăn 0.1 m/s². Mặc định phanh có tác dụng ngay; phần `ramp` của N2 thêm độ tăng 30 m/s³ (giả định).
 - **AEB là lớp phanh cuối** (chọn): `Planning.path_half_width = pass_distance = 0`, nên Planning không tự
   phanh trước vật cản. Không làm vậy thì phép đo là của Planning chứ không phải của AEB.
-- Thời gian thực thi: Control/AEB 1 ms, Planning 5 ms (giả định, như E0).
+- Thời gian thực thi: p99 đo trên 1 giờ chạy online, làm tròn lên ms (`closed_loop.EXEC_S`, đo bằng
+  `scripts/measure_exec.py` trên máy tính cá nhân): Perception 7, Planning 4, Control 2, AEB 1, cảm biến 2 ms. Phần
+  `exec` của N2 nhân các số này với 0, 1, 2, 4.
 - Seed đổi pha của mọi ECU và pha của thời điểm cắt ngưỡng TTC.
 - Mốc thời gian lấy từ lần chạy không tấn công cùng seed: `t_cross` (cắt ngưỡng), `t_obj` (lúc gửi loạt
   ObjectList làm AEB kích hoạt), `t_brake` (lệnh phanh tới actuator). Tấn công bắt đầu 1 ms trước frame

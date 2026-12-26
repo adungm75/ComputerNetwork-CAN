@@ -15,6 +15,7 @@ import os
 import random
 import threading
 import time
+from array import array
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, fields
@@ -27,6 +28,7 @@ from canav import e2e
 from canav.sidechannel import UdpLatest
 
 FAULT_ENV = "CANAV_FAULT"
+EXEC_ENV = "CANAV_EXEC"  # set -> <ecu>.exec.i64 with (kind, start lateness, duration) in ns
 
 
 DEFAULT_PERIOD_S = 0.01  # cycle of ECUs without periodic tx (actuators: watchdog tick)
@@ -152,6 +154,8 @@ class EcuBase:
         self.rng = random.Random(seed)
         self.state_rx = UdpLatest(state_port) if self.uses_state and state_port else None
         self.stats: Counter[str] = Counter()
+        self.exec_path = Path(log_path).with_suffix(".exec.i64")
+        self.exec_times = array("q") if os.environ.get(EXEC_ENV) else None
         self._delayed: list[tuple[int, int, can.Message, str, int, dict | None]] = []
         self._seq = itertools.count()
         self._t_start = self.clock()
@@ -265,9 +269,11 @@ class EcuBase:
                     self._transmit(frame, name, counter, src)
                 if now >= next_cycle:
                     self.cycle(now)
+                    late = time.monotonic_ns()
+                    if self.exec_times is not None:
+                        self.exec_times.extend((0, now - next_cycle, late - now))
                     k += 1
                     next_cycle = start + k * self.period_ns
-                    late = time.monotonic_ns()
                     if next_cycle <= late:  # overrun: skip missed deadlines, stay on the grid
                         skipped = (late - next_cycle) // self.period_ns + 1
                         self.stats["overrun"] += skipped
@@ -277,10 +283,15 @@ class EcuBase:
                 wake = next_cycle if not self._delayed else min(next_cycle, self._delayed[0][0])
                 frame = self.bus.recv(timeout=max(0, wake - now) / 1e9)
                 if frame is not None:
+                    t_rx = time.monotonic_ns()
                     self._handle_rx(frame)
+                    if self.exec_times is not None:
+                        self.exec_times.extend((1, 0, time.monotonic_ns() - t_rx))
         finally:
             self.close()
             self.log.close()
             self.stats_path.write_text(json.dumps(dict(self.stats), indent=1))
+            if self.exec_times is not None:
+                self.exec_path.write_bytes(self.exec_times.tobytes())
             if self.state_rx is not None:
                 self.state_rx.close()

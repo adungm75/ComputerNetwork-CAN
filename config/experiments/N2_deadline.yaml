@@ -25,6 +25,12 @@ parts:
     mode: deadline
     case: {brake_ramp: 30.0, attack: {type: suspend_aeb}}
     sweep: {case.v_kmh: [30, 40, 50, 55, 60]}
+  exec:                      # processing time of every ECU task times 0, 1, 2, 4
+    mode: deadline
+    case: {v_kmh: 60, attack: {}}
+    sweep:
+      case.attack.type: [suspend_aeb, silent_perception]
+      case.exec_scale: [0.0, 1.0, 2.0, 4.0]
   fine:                      # rel_vx has a 0.25 m/s step on CAN: is 60 km/h a lucky speed?
     mode: deadline
     case: {attack: {type: silent_perception}, network: {}}

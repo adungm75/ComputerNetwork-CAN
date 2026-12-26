@@ -235,12 +235,14 @@ def run_stack(
     stop: threading.Event | None = None,
     gateway: str | Path | None = DEFAULT_GATEWAY,
     monitor: bool = False,
+    metrics: bool = True,
 ) -> dict:
     """Run the closed loop and return ``metrics.json`` content (also written to ``out_dir``).
 
     Process mode only: ``gateway`` = gateway config (None = no gateway process), ``monitor`` =
     also run ``canav.monitor`` into ``out/monitor``. Raw sockets need a real (v)can interface,
-    so both are ignored with ``iface="virtual"``.
+    so both are ignored with ``iface="virtual"``. ``metrics=False``: only record (the analysis
+    loads every event into memory, too much for an hour-long run); returns ``{"wall_s"}``.
     """
     out = Path(out_dir)
     (out / "ecu").mkdir(parents=True, exist_ok=True)
@@ -276,12 +278,14 @@ def run_stack(
             out, backend, iface, dbc, duration, faults, stop_on_goal, stop, gateway, monitor
         )
     wall = time.monotonic() - t0
+    if not metrics:
+        return {"wall_s": wall}
 
     # pandas-based analysis is imported only now, so the launcher stays small during the run
     from canav.analysis.online import compute_online_metrics
 
     bitrate = next(iter(load_matrix(matrix).buses.values()))  # the DBC carries no bitrate
-    metrics = compute_online_metrics(out, load_dbc(dbc), bitrate)
-    metrics["wall_s"] = wall
-    (out / "metrics.json").write_text(json.dumps(metrics, indent=2))
-    return metrics
+    result = compute_online_metrics(out, load_dbc(dbc), bitrate)
+    result["wall_s"] = wall
+    (out / "metrics.json").write_text(json.dumps(result, indent=2))
+    return result

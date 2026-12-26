@@ -341,7 +341,7 @@ class ThrottleBrakeActuator(_Actuator):
     """Applies ThrottleBrake_Cmd; an active AEB_BrakeRequest overrides (throttle 0, brake).
 
     :meth:`raise_alarm` (optional, nothing calls it online) is the reaction to a detected bus
-    anomaly: brake locally at ``decel`` from then on, whatever arrives on the bus.
+    anomaly: brake locally at ``decel`` from then on, whatever arrives on the bus; None releases.
     """
 
     alarm_decel: float | None = None
@@ -361,7 +361,7 @@ class ThrottleBrakeActuator(_Actuator):
             if self.aeb[0]:
                 self.apply(t_ns)
 
-    def raise_alarm(self, decel: float, t_ns: int) -> None:
+    def raise_alarm(self, decel: float | None, t_ns: int) -> None:
         self.alarm_decel = decel
         self.apply(t_ns)
 
