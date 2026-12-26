@@ -39,7 +39,8 @@ nhiều bậc, hoặc phản ứng theo cấp (cảnh báo, phanh nhẹ, rồi p
 - **Tấn công**: bus-off được mô hình hóa bằng lỗi ở mọi lần gửi, không mô phỏng cách kẻ tấn công đồng bộ. Không
   có kẻ tấn công nào biết và né bộ phát hiện.
 - **30 seed**: 0/30 vẫn cho phép xác suất va chạm thật tới 11 % (cận trên Wilson 95 %).
-- **Tài liệu**: chưa đọc được toàn văn Ruan và cộng sự (2026), công trình gần nhất.
+- **So sánh với công trình khác** chỉ ở mức phương pháp: Berdich và Groza (2024), Ruan và cộng sự (2026), Ben Othmane và
+  cộng sự (2026) dùng xe, kịch bản và mốc tính độ trễ khác, nên không so trực tiếp các con số.
 
 ## 6.5 Hướng phát triển
 

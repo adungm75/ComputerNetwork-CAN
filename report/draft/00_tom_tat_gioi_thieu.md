@@ -36,24 +36,28 @@ Câu hỏi nghiên cứu:
 
 Đóng góp:
 
-1. Một mô phỏng vòng kín, trong đó chính mã ECU của tầng online chạy trên mô hình bus có phân xử và lái xe mô
-   phỏng, nên tấn công lên bus làm thay đổi chuyển động của xe.
-2. Thời hạn phát hiện `D(v) = L_max(v) − L0`, với L0 là độ trễ của chuỗi AEB khi tấn công bắt đầu, và kiểm chứng
-   bằng cách tìm thời hạn thật trong vòng kín.
-3. So sánh bộ phát hiện theo **kết quả va chạm** thay vì chỉ theo độ chính xác.
-4. Quy tắc chọn chu kỳ message cảm biến từ thời hạn đó.
+1. Thời hạn phát hiện cho AEB, `D(v) = L_max(v) − L0`, với L0 là độ trễ của chuỗi AEB qua CAN khi tấn công bắt đầu,
+   và kiểm chứng bằng cách tìm thời hạn thật trong mô phỏng vòng kín có phân xử bus.
+2. Đánh giá bộ phát hiện bằng câu hỏi có kịp thời hạn đó không, trên sáu kiểu tấn công, thay vì chỉ bằng độ chính
+   xác.
+3. Quy tắc thiết kế mạng rút ra từ thời hạn: chu kỳ message cảm biến là tham số quyết định; bitrate, gán ID và số bus
+   gần như không ảnh hưởng.
 
-Công thức `L_max(v) = TTC − v/(2a)` **không** phải đóng góp: điều kiện cùng dạng đã có ở Sharma và cộng sự
-(2026) cho suy luận trên đám mây. Phần mới là gắn nó với tấn công trên CAN và với thiết kế mạng.
+Những phần **không** phải đóng góp: công thức `L_max(v) = TTC − v/(2a)` (cùng dạng ở Sharma và cộng sự 2026); việc
+đánh giá AEB dưới tấn công CAN (Berdich và Groza 2024); và ý tưởng trễ phát hiện phải bị chặn để phanh còn kịp, đã
+được chứng minh cho ACC (Ben Othmane và cộng sự 2026).
 
 ## 2. Nghiên cứu liên quan
 
-- **An toàn xe khi CAN bị tấn công.** Ruan và cộng sự (IEEE TMC 2026) nối OpenPilot, CARLA và CAN ảo có phân
-  xử để đánh giá hệ thống giữ khoảng cách (ACC) dưới tấn công từ chối dịch vụ, đưa ra cận trên của độ trễ
-  cảm biến theo điều kiện ổn định và giảm độ trễ báo động xuống khoảng 50 ms. Bài này xét AEB, lấy thời hạn từ
-  ràng buộc tránh va chạm, xét thêm các tấn công ngoài flood và đi tới lựa chọn thiết kế mạng. *Tác giả mới đọc
-  được tóm tắt của Ruan; phải đọc toàn văn trước khi khẳng định khác biệt.* Gautham và cộng sự (2022) chỉ ra
-  trễ gói CAN làm AEB tính TTC muộn, nhưng không cho số liệu trễ trên CAN.
+- **An toàn xe khi CAN bị tấn công.** Berdich và Groza (2024) chèn replay, fuzzing và DoS vào mô hình Simulink của
+  AEB và ACC, đo tốc độ va chạm và suy ra **tỉ lệ** phát hiện cần có; mô hình có bước 100 ms và không có phân xử bus.
+  Ruan và cộng sự (2026) nối OpenPilot, CARLA và CAN ảo có phân xử để xét ACC dưới DoS, rồi đề xuất bộ giám sát cảnh
+  báo sớm; bộ này không phanh và độ trễ của nó tính theo lúc TTC cắt ngưỡng, không theo lúc tấn công bắt đầu.
+  Gautham và cộng sự (2022) chỉ ra trễ gói CAN làm AEB tính TTC muộn, nhưng không cho số liệu trễ trên CAN.
+- **Trễ phát hiện và tránh va chạm.** Ben Othmane và cộng sự (2026) cho ACC chuyển sang phanh khẩn cấp khi IDS báo, và
+  chứng minh tránh được va chạm nếu trễ phát hiện không vượt thời gian phản ứng đã tính trong khoảng cách an toàn, với
+  giả định IDS chính xác tuyệt đối. AEB khác ở chỗ nó là lớp phanh cuối: phần dư chỉ còn L_max − L0 (dưới 0.1 s trong
+  trường hợp xấu nhất ở 60 km/h), nên độ trễ của mạng và của bộ phát hiện phải được tính cụ thể.
 - **Phát hiện xâm nhập theo thời gian.** Blevins và cộng sự (2021) so bốn phương pháp trên dữ liệu ROAD; tốt nhất
   là Binning (F1 khoảng 99 %). Moriano và cộng sự (2026) khảo sát độ dài cửa sổ. Jeong và cộng sự (X-CANIDS,
   2024) báo cáo trễ xấu nhất 73.25 ms; Subaşı và Mercimek (2026) thường dưới 2 ms. Các mốc này chưa được đặt

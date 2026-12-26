@@ -1,13 +1,15 @@
 # Khảo sát tài liệu 2020–2026
 
-Cập nhật 2026-12-26. Mức đọc: **[A]** đã đọc nội dung (toàn văn hoặc phần lớn), **[B]** mới đọc tóm tắt
+Cập nhật 2026-12-27. Mức đọc: **[A]** đã đọc nội dung (toàn văn hoặc phần lớn), **[B]** mới đọc tóm tắt
 hoặc trích đoạn tìm kiếm, cần đọc toàn văn trước khi trích số liệu. Thông tin xuất bản đã đối chiếu
 Crossref, trừ các mục ghi "preprint" hoặc "SBRC".
 
 ## Vòng kín CAN và an toàn xe
 | Bài | Mức | Nội dung | Áp dụng vào dự án |
 |---|---|---|---|
-| Ruan, Zhao, Yang, Cheng, Chen, Rasmussen, *Assessing Safety of Adaptive Cruise Control Systems Under CAN Denial-of-Service Attacks*, IEEE TMC 25(11), 2026, [10.1109/tmc.2026.3712178](https://doi.org/10.1109/tmc.2026.3712178) | B (chỉ tóm tắt; bản đầy đủ không truy cập mở) | OpenPilot + CARLA, CAN ảo có phân xử, DoS lên ACC; cận trên của độ trễ cảm biến theo điều kiện ổn định; bộ giám sát SaferCAN giảm độ trễ báo động xuống ~50 ms | Đối thủ gần nhất. Khác biệt theo tóm tắt: họ xét ACC và ổn định, ở đây xét AEB, thời hạn từ ràng buộc tránh va chạm, nhiều loại tấn công và thiết kế mạng. Phải đọc toàn văn trước khi nộp bài |
+| Ruan, Zhao, Yang, Cheng, Chen, Rasmussen, *Assessing Safety of Adaptive Cruise Control Systems Under CAN Denial-of-Service Attacks*, IEEE TMC 25(11), 2026, [10.1109/tmc.2026.3712178](https://doi.org/10.1109/tmc.2026.3712178) ([bản tác giả](https://www.cs.ox.ac.uk/publications/publication16822-abstract.html)) | A | OpenPilot + CARLA, CAN ảo phân xử theo lô (không mô hình thời gian bit), chỉ DoS, chỉ ACC. Trễ cảm biến tối đa để ổn định: 6.4 s khi xe trước chạy đều. SaferCAN chỉ cảnh báo, không phanh; độ trễ báo động đo so với lúc TTC thật cắt ngưỡng 0.75 s, **không phải** so với lúc tấn công bắt đầu | Gần nhất về nền tảng. Khác: ở đây xét AEB, 6 kiểu tấn công, thời hạn tính từ lúc tấn công, có phanh và thiết kế mạng. Không so trực tiếp con số ~50 ms của họ với độ trễ ở N3 |
+| Berdich, Groza, *Cyberattacks on Adaptive Cruise Controls and Emergency Braking Systems*, IEEE Trans. Reliability 73(2), 2024, [10.1109/tr.2024.3373810](https://doi.org/10.1109/tr.2024.3373810) ([bản tác giả](https://www.aut.upt.ro/~bgroza/Papers/acc_aeb_security.pdf)) | A (phần lớn) | Mô hình Simulink của **AEB** và ACC; replay, fuzzing, DoS (tín hiệu đứng yên 100–500 ms) với xác suất tấn công 0.05–0.5; tốc độ va chạm và mức thương tích theo ISO 26262; suy ra **tỉ lệ** phát hiện cần có. Bước mô phỏng 100 ms, không mô hình phân xử | Đã đánh giá AEB dưới tấn công CAN trước dự án, nên N1 không phải cái đầu tiên. Khác: họ đặt mục tiêu cho tỉ lệ phát hiện, ở đây cho **thời gian** phát hiện |
+| Ben Othmane, Konapalli, Mareedu, *Extending Adaptive Cruise Control with Machine Learning Intrusion Detection Systems*, preprint 2026, [arXiv:2603.01173](https://arxiv.org/abs/2603.01173) | A (phần định lý và mô phỏng) | IDS báo thì ACC chuyển sang phanh khẩn cấp. Định lý: tránh được va chạm nếu trễ phát hiện không vượt thời gian phản ứng h trong khoảng cách an toàn, giả định IDS chính xác tuyệt đối | **Đã có điều kiện về trễ phát hiện để tránh va chạm**, cho ACC và chèn tốc độ giả. Khác: ở đây là AEB (dư địa còn lại nhỏ hơn nhiều), tính cả độ trễ của chuỗi CAN, bộ phát hiện thật và thiết kế mạng |
 | Sharma, Qiu, Srivastava, *Cloud Is Closer Than It Appears*, preprint 2026, [arXiv:2605.00005](https://arxiv.org/abs/2605.00005) | A | Suy luận trên đám mây cho phanh khẩn cấp, CARLA; điều kiện an toàn τ_det + τ_nw + τ_inf < s/v0 − v0/(2a) | **Cùng dạng công thức L_max**, nên công thức không phải đóng góp của dự án. Không xét CAN, tấn công hay thời gian phát hiện tấn công |
 | Luz, Ventura, Campelo, *Yes, CARLA CAN*, SBRC 2026, [10.5753/sbrc_estendido.2026.23250](https://doi.org/10.5753/sbrc_estendido.2026.23250) | B | CARLA + CAN ảo, IDS theo chu kỳ | So sánh nền tảng |
 | Gautham và cộng sự, *STPA-driven Multilevel Runtime Monitoring*, preprint 2022, [arXiv:2204.08999](https://arxiv.org/abs/2204.08999) | A | Trễ gói CAN tới AEB làm TTC tính muộn; giám sát ở tầng mạng phát hiện sớm hơn tầng chức năng. Không cho số liệu trễ CAN | Cơ sở cho thí nghiệm tấn công lên AEB; N1–N4 bổ sung phần định lượng |
@@ -37,9 +39,11 @@ Crossref, trừ các mục ghi "preprint" hoặc "SBRC".
 | Ghadi và cộng sự, khảo sát IDS học máy, JBCS 32:1, 2026, [10.5753/jbcs.2026.6140](https://doi.org/10.5753/jbcs.2026.6140) | A (một phần) | Trễ và chi phí tính toán ít được báo cáo hơn độ chính xác | Lập luận cho câu hỏi nghiên cứu |
 
 ## Khoảng trống (theo các tìm kiếm trên, chưa phải khảo sát hệ thống)
-Chưa thấy bài nào suy ra **thời hạn phát hiện** trên CAN từ ràng buộc tránh va chạm của AEB rồi kiểm chứng
-trong vòng kín có phân xử bus. Phải đọc toàn văn Ruan và cộng sự (2026) trước khi khẳng định. Một bài
-ECMS 2026 về đồng mô phỏng AEB xuất hiện trong tìm kiếm trước đây nhưng không tìm lại được, nên không trích dẫn.
+Từng phần đã có người làm: AEB dưới tấn công CAN (Berdich và Groza 2024), vòng kín có phân xử (Ruan và cộng sự 2026),
+điều kiện về trễ phát hiện cho ACC (Ben Othmane và cộng sự 2026), công thức L_max (Sharma và cộng sự 2026). Chưa thấy
+bài nào kết hợp: thời hạn phát hiện cho **AEB** trừ đi độ trễ của chuỗi CAN, tìm thời hạn thật trong vòng kín có phân
+xử, đo bộ phát hiện theo thời hạn đó, và **chọn thiết kế mạng** (ID, bitrate, chu kỳ, số bus) từ nó. Một bài ECMS 2026
+về đồng mô phỏng AEB xuất hiện trong tìm kiếm trước đây nhưng không tìm lại được, nên không trích dẫn.
 
 ## Tài liệu cũ
 - Đã bỏ: ngưỡng tải 50 % (CiA) và 70 % (J1939/CANopen) ở E4 — quy tắc kinh nghiệm, chưa kiểm chứng nguồn.
