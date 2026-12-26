@@ -42,9 +42,10 @@
 
 ## Lý thuyết thời gian (`canav.timing`)
 
-- `frame_bits(dlc, stuffing)`: `worst` (Davis), `none`; `frame_bits_actual(id, data)` dựng chuỗi bit
+- `frame_bits(dlc, stuffing)`: `worst`, `none`; `frame_bits_actual(id, data)` dựng chuỗi bit
   SOF…CRC (CRC-15 0x4599) và đếm bit stuff thực tế. CAN FD (P2) chưa làm.
-- `davis_wcrt`: phân tích Davis et al. 2007 với số hữu tỉ chính xác (`Fraction`). Message sự kiện
+- `davis_wcrt`: phân tích thời gian đáp ứng như dùng trong CANASTA (IEEE TVT 2023), công thức gốc của
+  Davis et al. (2007), tính bằng số hữu tỉ chính xác (`Fraction`). Message sự kiện
   (diag) chỉ tính vào blocking `B_m`, không có dòng WCRT riêng.
 - `make theory` → `report/tables/theory_baseline.csv` (C, T, D, J, R theo giây).
 
@@ -139,6 +140,16 @@
   thời gian thực), Traffic Manager sync. Ego `vehicle.lincoln.mkz_2020` không bật autopilot: chỉ
   lái bằng lệnh từ actuator (CAN → UDP). Khi đóng: xóa mọi actor đã spawn, tắt TM sync, trả server
   về cài đặt ban đầu (async).
+- Cấu hình nhẹ (2026-12-26): `scripts/start_carla.sh` khởi động thẳng vào `Town02_Opt` (server đóng
+  gói bỏ qua map trên dòng lệnh và luôn nạp Town10HD trước), giảm texture pool 4000 → 800 MB và giới
+  hạn 30 FPS (server rảnh nếu không giới hạn vẽ khoảng 300 FPS). Kịch bản nạp lại map với riêng lớp
+  `Ground` (`map_layers`), 0 xe NPC, 2 người đi bộ ngẫu nhiên; route và vạch dừng trùng bản Town02 cũ.
+  Không dùng `unload_map_layer()`: server 0.9.16 segfault trong `CarlaLightSubsystem::GetLights`.
+- Tình huống AEB (`pedestrian`): một người đi bộ đứng ngoài hành lang Perception, chạy ngang đường ở
+  s = 178 m khi cản trước còn cách 13 m. Tham số là lựa chọn, chỉnh bằng chạy thử để AEB phanh
+  trước khi Planning kịp giảm tốc nhiều.
+- `launch_stack.py --no-render` (`no_rendering: true`) tắt phần vẽ khi chạy lấy số liệu;
+  `run_online_experiments.py --carla` luôn tắt. Các crash đã ghi nhận khi chạy đều nằm ở phần vẽ.
 - Hệ tọa độ: CARLA là hệ tay trái (y sang phải, yaw theo chiều kim đồng hồ, độ; steer > 0 = rẽ
   phải). Mọi thứ ra khỏi backend đổi về hệ của dự án: `y → −y`, `yaw → −yaw` (rad), `steer → −steer`.
   Pose gửi đi = trục sau (từ vị trí actor lùi `rear_offset` đo từ vị trí bánh xe).
@@ -152,7 +163,7 @@
 - Vật: mọi xe và người đi bộ (từ `world.get_actors()`) trong 60 m; tâm = tâm bounding box; id CARLA
   đổi sang id nhỏ 1..255 theo thứ tự xuất hiện (`ObjectList.obj_id` là u8). Va chạm từ cảm biến
   `sensor.other.collision` (in loại actor bị va vào `proc/bridge.log`).
-- NPC: 10 xe autopilot ở spawn ngẫu nhiên (seed), cách ego ≥ 20 m; 8 người đi bộ có AI controller,
+- NPC (`npc_vehicles.count`, `walkers.count`; các lần chạy tháng 11 dùng 10 xe, 8 người): xe autopilot ở spawn ngẫu nhiên (seed), cách ego ≥ 20 m; người đi bộ có AI controller,
   `cross_factor` 0.1; spawn người đi bộ thử lại tối đa 5 lần vì điểm ngẫu nhiên hay bị chồng nhau.
 - Hiệu chỉnh cho CARLA (đo bằng script thăm dò, Phase 4): chiều dài cơ sở 2.86 m, track 1.59 m,
   trục sau → cản trước 3.83 m (đo từ vị trí bánh xe/bounding box). Góc lái: `max_steer_angle` 70°,

@@ -16,6 +16,8 @@ import argparse
 import json
 from pathlib import Path
 
+import yaml
+
 from canav.ecu import FaultConfig
 from canav.experiments.online import DEFAULTS, run_stack
 
@@ -46,6 +48,8 @@ def main() -> int:
             print(f"{name}: cached ({out})")
             continue
         scenario, params = DEFAULTS[r["backend"]]
+        if r["backend"] == "carla":  # measurements do not need rendering
+            scenario = yaml.safe_load(scenario.read_text()) | {"no_rendering": True}
         print(f"{name}: running {r['backend']} on {a.iface} -> {out}", flush=True)
         m = run_stack(
             out,

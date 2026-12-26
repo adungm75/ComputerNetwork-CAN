@@ -19,6 +19,8 @@ import sys
 import time
 from pathlib import Path
 
+import yaml
+
 from canav.ecu import FaultConfig
 from canav.experiments.online import DEFAULT_GATEWAY, DEFAULTS, run_stack
 
@@ -34,12 +36,15 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--fault", action="append", default=[], metavar="ECU:k=v,...")
     p.add_argument("--no-stop-on-goal", action="store_true")
     p.add_argument("--no-gateway", action="store_true", help="do not start the gateway process")
+    p.add_argument("--no-render", action="store_true", help="CARLA: disable rendering")
     p.add_argument("--monitor", action="store_true", help="also run canav.monitor -> out/monitor")
     a = p.parse_args(argv)
 
     out = Path(a.out or f"results/online/{time.strftime('%Y%m%d-%H%M%S')}")
     scenario = a.scenario or DEFAULTS[a.backend][0]
     params = a.params or DEFAULTS[a.backend][1]
+    if a.no_render:
+        scenario = yaml.safe_load(Path(scenario).read_text()) | {"no_rendering": True}
     faults = {}
     for item in a.fault:
         ecu, _, spec = item.partition(":")

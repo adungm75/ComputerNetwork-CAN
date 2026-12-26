@@ -114,14 +114,19 @@ class CarlaBackend(VehicleBackend):
         rng = random.Random(seed)
         self.client = carla.Client(sc.get("host", "localhost"), int(sc.get("port", 2000)))
         self.client.set_timeout(float(sc.get("timeout", 60.0)))
-        world = self.client.get_world()
-        if not world.get_map().name.endswith(sc["map"]):
-            world = self.client.load_world(sc["map"])
+        if sc.get("map_layers"):  # *_Opt maps; unload_map_layer() crashes the 0.9.16 server
+            layers = sum(int(getattr(carla.MapLayer, name)) for name in sc["map_layers"])
+            world = self.client.load_world(sc["map"], True, carla.MapLayer(layers))
+        else:
+            world = self.client.get_world()
+            if not world.get_map().name.endswith(sc["map"]):
+                world = self.client.load_world(sc["map"])
         self.world = world
         self._orig_settings = world.get_settings()
         settings = world.get_settings()
         settings.synchronous_mode = True
         settings.fixed_delta_seconds = self.dt
+        settings.no_rendering_mode = bool(sc.get("no_rendering", False))
         world.apply_settings(settings)
         self._tm = self.client.get_trafficmanager(int(sc.get("tm_port", 8000)))
         self._tm.set_synchronous_mode(True)
@@ -153,6 +158,9 @@ class CarlaBackend(VehicleBackend):
         self.visible_range = float(sc.get("tl_visible_range", 60.0))
         self.object_range = float(sc.get("object_range", 60.0))
 
+        self._ped = None
+        if sc.get("pedestrian"):
+            self._spawn_pedestrian(sc["pedestrian"], cmap, bl)
         self._spawn_npcs(sc, spawns, bl, rng, start)
         self._spawn_walkers(sc, bl, rng)
         self._hits: list[int] = []
@@ -213,6 +221,33 @@ class CarlaBackend(VehicleBackend):
         for r in self.client.apply_batch_sync(cmds, True):
             if not r.error:
                 self._actor_ids.append(r.actor_id)
+
+    def _spawn_pedestrian(self, ped: dict, cmap, bl) -> None:
+        """Scripted pedestrian beside the route; :meth:`_move_pedestrian` makes it cross."""
+        carla = self.carla
+        (px, py), h = self._route.point_at(ped["s"]), self._route.heading_at(ped["s"])
+        left = (-math.sin(h), math.cos(h))
+        x, y = to_xy(px + ped["lat_start"] * left[0], py + ped["lat_start"] * left[1])
+        z = cmap.get_waypoint(carla.Location(*to_xy(px, py))).transform.location.z + 1.0
+        dx, dy = to_xy(*left)
+        bp = bl.find(ped["blueprint"])
+        bp.set_attribute("is_invincible", "false")
+        self._ped = self.world.spawn_actor(bp, carla.Transform(carla.Location(x, y, z)))
+        self._actor_ids.append(self._ped.id)
+        self._ped_walk = carla.WalkerControl(carla.Vector3D(dx, dy, 0.0), float(ped["speed"]))
+        self._ped_state = "waiting"
+
+    def _move_pedestrian(self) -> None:
+        ped = self.sc["pedestrian"]
+        if self._ped_state == "waiting" and ped["s"] - self._front_s <= ped["trigger_distance"]:
+            self._ped_state = "crossing"
+        if self._ped_state == "crossing":
+            loc = self._ped.get_location()
+            if self._route.project(*to_xy(loc.x, loc.y))[1] >= ped["lat_end"]:
+                self._ped_state = "done"
+                self._ped.apply_control(self.carla.WalkerControl())
+            else:
+                self._ped.apply_control(self._ped_walk)
 
     def _spawn_walkers(self, sc, bl, rng) -> None:
         carla = self.carla
@@ -292,6 +327,8 @@ class CarlaBackend(VehicleBackend):
             brake=min(max(control.brake, 0.0), 1.0),
         )
         self.ego.apply_control(c)
+        if self._ped is not None:
+            self._move_pedestrian()
         self.world.tick()
         self.t = self.world.get_snapshot().timestamp.elapsed_seconds - self.t0
         return self._state()
@@ -314,6 +351,7 @@ class CarlaBackend(VehicleBackend):
         yaw_rate = -math.radians(self.ego.get_angular_velocity().z)
         speed = max(0.0, cy * vx + sy * vy)
         s, lat = self._route.project(x, y)
+        self._front_s = s + self.front_offset
 
         objects = []
         for act in self._others:
@@ -341,7 +379,7 @@ class CarlaBackend(VehicleBackend):
             )
 
         tl = {"state": "none", "dist_stop": 0.0}
-        nxt = next_stop(self._stops, s + self.front_offset, self.visible_range)
+        nxt = next_stop(self._stops, self._front_s, self.visible_range)
         if nxt is not None:
             dist, actor = nxt
             tl = {"state": TL_MAP.get(str(actor.get_state()), "none"), "dist_stop": dist}

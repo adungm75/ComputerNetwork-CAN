@@ -6,7 +6,10 @@ port: 2000
 timeout: 60.0                # [s] client RPC timeout
 tm_port: 8000
 carla_root: ~/carla          # PythonAPI/carla/agents (GlobalRoutePlanner); env CARLA_ROOT wins
-map: Town02
+map: Town02_Opt              # layered Town02: same roads, spawns and lights
+# Optional layers to load (roads and traffic lights always stay). Ground only = no buildings,
+# trees, parked cars, props, walls: saves RAM/VRAM. The map is reloaded at every start.
+map_layers: [Ground]
 seed: 1                      # NPC choice, Traffic Manager and walker seeds
 ego_blueprint: vehicle.lincoln.mkz_2020
 # Route: spawn 1 -> spawn 46 via GlobalRoutePlanner, ~202 m, left + right turn, two signalized
@@ -19,12 +22,20 @@ tl_visible_range: 60.0       # [m] stop line ahead of the front bumper
 object_range: 60.0           # [m] objects sent to Perception (Perception filters 50 m itself)
 settle_ticks: 10             # ticks after spawning, before walkers start
 npc_vehicles:
-  count: 10
+  count: 0
   min_distance_to_ego: 20.0  # [m] no NPC spawned this close to the ego start
-walkers:
-  count: 8
+pedestrian:                  # scripted AEB situation: crosses right -> left ahead of the ego
+  blueprint: walker.pedestrian.0001
+  s: 178.0                   # [m] along the route: straight, no traffic light, ego at ~8 m/s
+  lat_start: -5.0            # [m] > 0 = left; reaches full speed before the 3 m corridor
+  lat_end: 5.0
+  speed: 4.0                 # [m/s] running
+  trigger_distance: 13.0     # starts when the front bumper is this far before s
+walkers:                     # random walkers
+  count: 2
   speed: 1.4                 # [m/s]
   cross_factor: 0.1          # share of walkers that cross roads (CARLA set_pedestrians_cross_factor)
+no_rendering: false          # true (or launch_stack.py --no-render) = no drawing, for measurements
 recorder: null               # file name for client.start_recorder (server side), null = off
 vehicle:                     # measured from the CARLA physics control of the ego (Phase 4)
   length: 4.892

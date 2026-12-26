@@ -2,7 +2,7 @@
 
 Mạng CAN 10 nút cho xe tự hành mô phỏng: mỗi ECU là một tiến trình riêng chỉ giao tiếp qua CAN
 (SocketCAN `vcan0`), xe được mô phỏng bằng `sim2d` hoặc CARLA. Dự án phân tích thời gian đáp ứng
-(Davis WCRT), mô phỏng bus bằng SimPy để thử nghiệm bitrate/tải/lỗi, có gateway CAN↔UDP bằng raw
+(WCRT), mô phỏng bus bằng SimPy để thử nghiệm bitrate/tải/lỗi, có gateway CAN↔UDP bằng raw
 socket và bộ phát hiện bất thường dựa trên ngưỡng/thống kê.
 
 Đồ án môn Lập trình mạng.
@@ -48,7 +48,7 @@ Mọi kênh UDP chỉ dùng `127.0.0.1`, không mở cổng ra ngoài.
 
 - 20 message: 18 message định kỳ và 2 message chẩn đoán. Message định kỳ có bảo vệ E2E (CRC8 SAE
   J1850 + alive counter 4 bit).
-- Phân tích thời gian đáp ứng xấu nhất theo Davis et al. (2007), tính bằng số hữu tỉ chính xác.
+- Phân tích thời gian đáp ứng xấu nhất (WCRT) để kiểm chứng mô hình mô phỏng, tính bằng số hữu tỉ chính xác.
 - Mô hình bus SimPy với thời gian tính bằng ns: phân xử theo ID, stuffing, lỗi theo xác suất/BER,
   bộ đếm TEC và bus-off, gateway nối hai bus.
 - 9 ECU online với logic lái thật: Pure Pursuit + PI tốc độ, AEB theo TTC, watchdog đưa actuator
@@ -96,7 +96,8 @@ sudo scripts/setup_vcan.sh   # tạo vcan0 (thêm --vcan1 cho thí nghiệm hai 
 make demo-2d                 # chạy toàn bộ stack với sim2d (120 s)
 make experiments-online      # E0, E7, E8 online (~7 phút), rồi chạy lại: make figures
 make gateway-bench           # đo độ trễ gateway theo batching (~3 phút)
-make demo-carla              # cần CARLA 0.9.16 server đang chạy
+scripts/start_carla.sh       # terminal riêng: CARLA server, map Town02 rút gọn (--window để hiện cửa sổ)
+make demo-carla              # cần CARLA 0.9.16 server đang chạy (lấy số liệu: launch_stack.py --no-render)
 ```
 
 Nếu chưa chạy phần online, bảng tiêu chí và các hình vẫn được sinh từ dữ liệu SimPy (các dòng/series
@@ -110,10 +111,8 @@ online bị bỏ qua). Bảng gateway (`report/tables/gateway_latency.csv`) đã
 Toàn bộ số liệu, hình và kết luận theo từng tiêu chí nằm ở [`docs/results.md`](docs/results.md)
 (sinh tự động). Một số kết quả nổi bật:
 
-- Tải bus lý thuyết của ma trận baseline là **17.58 % ở 500 kbit/s**. Log `candump` trên `vcan0`
-  đo được 17.56 %.
-- Cả 18/18 ID định kỳ có thời gian đáp ứng mô phỏng lớn nhất không vượt WCRT Davis. WCRT của
-  `AEB_BrakeRequest` (0x010) là **0.46 ms**.
+- Kiểm chứng mô hình: tải bus lý thuyết 17.58 % ở 500 kbit/s, đo trên `vcan0` 17.56 %; cả 18/18 ID
+  định kỳ có thời gian đáp ứng mô phỏng không vượt WCRT.
 - Bitrate thấp nhất mà mọi deadline vẫn đạt là **250 kbit/s**.
 - Khi gán ID kiểu `naive` (AEB ở 0x600), WCRT của AEB tăng lên 10.02 ms ở 90 % tải, vượt deadline
   10 ms. Với `safety_first` (0x010), WCRT giữ ở 0.46 ms ở mọi mức tải.
@@ -140,7 +139,7 @@ NetworkProgramming-CAN/
 ├── src/canav/
 │   ├── netdef/         # đọc và kiểm tra matrix.yaml, sinh DBC
 │   ├── e2e/            # CRC8 + alive counter
-│   ├── timing/         # tính bit frame, tải bus, Davis WCRT, budget AEB
+│   ├── timing/         # tính bit frame, tải bus, WCRT, budget AEB
 │   ├── busmodel/       # mô hình bus CAN bằng SimPy
 │   ├── experiments/    # chạy thí nghiệm, quét tham số, tạo anomaly
 │   ├── ecu/            # 9 ECU online
