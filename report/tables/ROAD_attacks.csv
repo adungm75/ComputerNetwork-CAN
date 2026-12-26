@@ -1,0 +1,146 @@
+capture,kind,rule,detected,detect_ms,injected,episodes_before,before_s
+correlated_signal_attack_1,fabrication,unknown ID,False,,2087,0,9.192
+correlated_signal_attack_1,fabrication,"missing frame, g=1.5",False,,2087,0,9.192
+correlated_signal_attack_1,fabrication,"missing frame, g=2.5",False,,2087,0,9.192
+correlated_signal_attack_1,fabrication,"missing frame, g=4.5",False,,2087,0,9.192
+correlated_signal_attack_1,fabrication,Binning,True,6.077,2087,0,9.192
+correlated_signal_attack_1_masquerade,masquerade,unknown ID,False,,2087,0,9.192
+correlated_signal_attack_1_masquerade,masquerade,"missing frame, g=1.5",False,,2087,0,9.192
+correlated_signal_attack_1_masquerade,masquerade,"missing frame, g=2.5",False,,2087,0,9.192
+correlated_signal_attack_1_masquerade,masquerade,"missing frame, g=4.5",False,,2087,0,9.192
+correlated_signal_attack_1_masquerade,masquerade,Binning,False,,2087,0,9.192
+correlated_signal_attack_2,fabrication,unknown ID,False,,2141,0,6.83
+correlated_signal_attack_2,fabrication,"missing frame, g=1.5",False,,2141,0,6.83
+correlated_signal_attack_2,fabrication,"missing frame, g=2.5",False,,2141,0,6.83
+correlated_signal_attack_2,fabrication,"missing frame, g=4.5",False,,2141,0,6.83
+correlated_signal_attack_2,fabrication,Binning,True,5.374,2141,0,6.83
+correlated_signal_attack_2_masquerade,masquerade,unknown ID,False,,2141,0,6.83
+correlated_signal_attack_2_masquerade,masquerade,"missing frame, g=1.5",False,,2141,0,6.83
+correlated_signal_attack_2_masquerade,masquerade,"missing frame, g=2.5",False,,2141,0,6.83
+correlated_signal_attack_2_masquerade,masquerade,"missing frame, g=4.5",False,,2141,0,6.83
+correlated_signal_attack_2_masquerade,masquerade,Binning,False,,2141,0,6.83
+correlated_signal_attack_3,fabrication,unknown ID,False,,1265,0,4.318
+correlated_signal_attack_3,fabrication,"missing frame, g=1.5",False,,1265,0,4.318
+correlated_signal_attack_3,fabrication,"missing frame, g=2.5",False,,1265,0,4.318
+correlated_signal_attack_3,fabrication,"missing frame, g=4.5",False,,1265,0,4.318
+correlated_signal_attack_3,fabrication,Binning,True,8.263,1265,0,4.318
+correlated_signal_attack_3_masquerade,masquerade,unknown ID,False,,1265,0,4.318
+correlated_signal_attack_3_masquerade,masquerade,"missing frame, g=1.5",False,,1265,0,4.318
+correlated_signal_attack_3_masquerade,masquerade,"missing frame, g=2.5",False,,1265,0,4.318
+correlated_signal_attack_3_masquerade,masquerade,"missing frame, g=4.5",False,,1265,0,4.318
+correlated_signal_attack_3_masquerade,masquerade,Binning,False,,1265,0,4.318
+fuzzing_attack_1,fuzzing,unknown ID,True,0.0,592,0,4.623
+fuzzing_attack_1,fuzzing,"missing frame, g=1.5",False,,592,0,4.623
+fuzzing_attack_1,fuzzing,"missing frame, g=2.5",False,,592,0,4.623
+fuzzing_attack_1,fuzzing,"missing frame, g=4.5",False,,592,0,4.623
+fuzzing_attack_1,fuzzing,Binning,False,,592,0,4.623
+fuzzing_attack_2,fuzzing,unknown ID,True,0.0,353,0,11.368
+fuzzing_attack_2,fuzzing,"missing frame, g=1.5",False,,353,0,11.368
+fuzzing_attack_2,fuzzing,"missing frame, g=2.5",False,,353,0,11.368
+fuzzing_attack_2,fuzzing,"missing frame, g=4.5",False,,353,0,11.368
+fuzzing_attack_2,fuzzing,Binning,False,,353,0,11.368
+fuzzing_attack_3,fuzzing,unknown ID,True,0.0,116,0,4.824
+fuzzing_attack_3,fuzzing,"missing frame, g=1.5",False,,116,0,4.824
+fuzzing_attack_3,fuzzing,"missing frame, g=2.5",False,,116,0,4.824
+fuzzing_attack_3,fuzzing,"missing frame, g=4.5",False,,116,0,4.824
+fuzzing_attack_3,fuzzing,Binning,False,,116,0,4.824
+max_engine_coolant_temp_attack,fabrication,unknown ID,False,,43,0,19.979
+max_engine_coolant_temp_attack,fabrication,"missing frame, g=1.5",False,,43,0,19.979
+max_engine_coolant_temp_attack,fabrication,"missing frame, g=2.5",False,,43,0,19.979
+max_engine_coolant_temp_attack,fabrication,"missing frame, g=4.5",False,,43,0,19.979
+max_engine_coolant_temp_attack,fabrication,Binning,True,113.355,43,0,19.979
+max_engine_coolant_temp_attack_masquerade,masquerade,unknown ID,False,,43,0,19.979
+max_engine_coolant_temp_attack_masquerade,masquerade,"missing frame, g=1.5",False,,43,0,19.979
+max_engine_coolant_temp_attack_masquerade,masquerade,"missing frame, g=2.5",False,,43,0,19.979
+max_engine_coolant_temp_attack_masquerade,masquerade,"missing frame, g=4.5",False,,43,0,19.979
+max_engine_coolant_temp_attack_masquerade,masquerade,Binning,False,,43,0,19.979
+max_speedometer_attack_1,fabrication,unknown ID,False,,2445,0,42.009
+max_speedometer_attack_1,fabrication,"missing frame, g=1.5",False,,2445,0,42.009
+max_speedometer_attack_1,fabrication,"missing frame, g=2.5",False,,2445,0,42.009
+max_speedometer_attack_1,fabrication,"missing frame, g=4.5",False,,2445,0,42.009
+max_speedometer_attack_1,fabrication,Binning,True,11.005,2445,0,42.009
+max_speedometer_attack_1_masquerade,masquerade,unknown ID,False,,2445,0,42.009
+max_speedometer_attack_1_masquerade,masquerade,"missing frame, g=1.5",False,,2445,0,42.009
+max_speedometer_attack_1_masquerade,masquerade,"missing frame, g=2.5",False,,2445,0,42.009
+max_speedometer_attack_1_masquerade,masquerade,"missing frame, g=4.5",False,,2445,0,42.009
+max_speedometer_attack_1_masquerade,masquerade,Binning,False,,2445,0,42.009
+max_speedometer_attack_2,fabrication,unknown ID,False,,3141,0,16.009
+max_speedometer_attack_2,fabrication,"missing frame, g=1.5",False,,3141,0,16.009
+max_speedometer_attack_2,fabrication,"missing frame, g=2.5",False,,3141,0,16.009
+max_speedometer_attack_2,fabrication,"missing frame, g=4.5",False,,3141,0,16.009
+max_speedometer_attack_2,fabrication,Binning,True,7.098,3141,0,16.009
+max_speedometer_attack_2_masquerade,masquerade,unknown ID,False,,3141,0,16.009
+max_speedometer_attack_2_masquerade,masquerade,"missing frame, g=1.5",False,,3141,0,16.009
+max_speedometer_attack_2_masquerade,masquerade,"missing frame, g=2.5",False,,3141,0,16.009
+max_speedometer_attack_2_masquerade,masquerade,"missing frame, g=4.5",False,,3141,0,16.009
+max_speedometer_attack_2_masquerade,masquerade,Binning,False,,3141,0,16.009
+max_speedometer_attack_3,fabrication,unknown ID,False,,6108,0,9.516
+max_speedometer_attack_3,fabrication,"missing frame, g=1.5",False,,6108,0,9.516
+max_speedometer_attack_3,fabrication,"missing frame, g=2.5",False,,6108,0,9.516
+max_speedometer_attack_3,fabrication,"missing frame, g=4.5",False,,6108,0,9.516
+max_speedometer_attack_3,fabrication,Binning,True,11.638,6108,0,9.516
+max_speedometer_attack_3_masquerade,masquerade,unknown ID,False,,6108,0,9.516
+max_speedometer_attack_3_masquerade,masquerade,"missing frame, g=1.5",False,,6108,0,9.516
+max_speedometer_attack_3_masquerade,masquerade,"missing frame, g=2.5",False,,6108,0,9.516
+max_speedometer_attack_3_masquerade,masquerade,"missing frame, g=4.5",False,,6108,0,9.516
+max_speedometer_attack_3_masquerade,masquerade,Binning,False,,6108,0,9.516
+reverse_light_off_attack_1,fabrication,unknown ID,False,,673,0,16.628
+reverse_light_off_attack_1,fabrication,"missing frame, g=1.5",False,,673,0,16.628
+reverse_light_off_attack_1,fabrication,"missing frame, g=2.5",False,,673,0,16.628
+reverse_light_off_attack_1,fabrication,"missing frame, g=4.5",False,,673,0,16.628
+reverse_light_off_attack_1,fabrication,Binning,True,10.518,673,0,16.628
+reverse_light_off_attack_1_masquerade,masquerade,unknown ID,False,,673,0,16.628
+reverse_light_off_attack_1_masquerade,masquerade,"missing frame, g=1.5",False,,673,0,16.628
+reverse_light_off_attack_1_masquerade,masquerade,"missing frame, g=2.5",False,,673,0,16.628
+reverse_light_off_attack_1_masquerade,masquerade,"missing frame, g=4.5",False,,673,0,16.628
+reverse_light_off_attack_1_masquerade,masquerade,Binning,False,,673,0,16.628
+reverse_light_off_attack_2,fabrication,unknown ID,False,,2372,0,13.169
+reverse_light_off_attack_2,fabrication,"missing frame, g=1.5",False,,2372,0,13.169
+reverse_light_off_attack_2,fabrication,"missing frame, g=2.5",False,,2372,0,13.169
+reverse_light_off_attack_2,fabrication,"missing frame, g=4.5",False,,2372,0,13.169
+reverse_light_off_attack_2,fabrication,Binning,True,6.334,2372,0,13.169
+reverse_light_off_attack_2_masquerade,masquerade,unknown ID,False,,2372,0,13.169
+reverse_light_off_attack_2_masquerade,masquerade,"missing frame, g=1.5",False,,2372,0,13.169
+reverse_light_off_attack_2_masquerade,masquerade,"missing frame, g=2.5",False,,2372,0,13.169
+reverse_light_off_attack_2_masquerade,masquerade,"missing frame, g=4.5",False,,2372,0,13.169
+reverse_light_off_attack_2_masquerade,masquerade,Binning,False,,2372,0,13.169
+reverse_light_off_attack_3,fabrication,unknown ID,False,,2435,0,16.524
+reverse_light_off_attack_3,fabrication,"missing frame, g=1.5",False,,2435,0,16.524
+reverse_light_off_attack_3,fabrication,"missing frame, g=2.5",False,,2435,0,16.524
+reverse_light_off_attack_3,fabrication,"missing frame, g=4.5",False,,2435,0,16.524
+reverse_light_off_attack_3,fabrication,Binning,True,6.254,2435,0,16.524
+reverse_light_off_attack_3_masquerade,masquerade,unknown ID,False,,2435,0,16.524
+reverse_light_off_attack_3_masquerade,masquerade,"missing frame, g=1.5",False,,2435,0,16.524
+reverse_light_off_attack_3_masquerade,masquerade,"missing frame, g=2.5",False,,2435,0,16.524
+reverse_light_off_attack_3_masquerade,masquerade,"missing frame, g=4.5",False,,2435,0,16.524
+reverse_light_off_attack_3_masquerade,masquerade,Binning,False,,2435,0,16.524
+reverse_light_on_attack_1,fabrication,unknown ID,False,,1992,0,18.929
+reverse_light_on_attack_1,fabrication,"missing frame, g=1.5",False,,1992,0,18.929
+reverse_light_on_attack_1,fabrication,"missing frame, g=2.5",False,,1992,0,18.929
+reverse_light_on_attack_1,fabrication,"missing frame, g=4.5",False,,1992,0,18.929
+reverse_light_on_attack_1,fabrication,Binning,True,7.004,1992,0,18.929
+reverse_light_on_attack_1_masquerade,masquerade,unknown ID,False,,1992,0,18.929
+reverse_light_on_attack_1_masquerade,masquerade,"missing frame, g=1.5",False,,1992,0,18.929
+reverse_light_on_attack_1_masquerade,masquerade,"missing frame, g=2.5",False,,1992,0,18.929
+reverse_light_on_attack_1_masquerade,masquerade,"missing frame, g=4.5",False,,1992,0,18.929
+reverse_light_on_attack_1_masquerade,masquerade,Binning,False,,1992,0,18.929
+reverse_light_on_attack_2,fabrication,unknown ID,False,,3690,0,20.407
+reverse_light_on_attack_2,fabrication,"missing frame, g=1.5",False,,3690,0,20.407
+reverse_light_on_attack_2,fabrication,"missing frame, g=2.5",False,,3690,0,20.407
+reverse_light_on_attack_2,fabrication,"missing frame, g=4.5",False,,3690,0,20.407
+reverse_light_on_attack_2,fabrication,Binning,True,11.516,3690,0,20.407
+reverse_light_on_attack_2_masquerade,masquerade,unknown ID,False,,3690,0,20.407
+reverse_light_on_attack_2_masquerade,masquerade,"missing frame, g=1.5",False,,3690,0,20.407
+reverse_light_on_attack_2_masquerade,masquerade,"missing frame, g=2.5",False,,3690,0,20.407
+reverse_light_on_attack_2_masquerade,masquerade,"missing frame, g=4.5",False,,3690,0,20.407
+reverse_light_on_attack_2_masquerade,masquerade,Binning,False,,3690,0,20.407
+reverse_light_on_attack_3,fabrication,unknown ID,False,,2352,0,23.07
+reverse_light_on_attack_3,fabrication,"missing frame, g=1.5",False,,2352,0,23.07
+reverse_light_on_attack_3,fabrication,"missing frame, g=2.5",False,,2352,0,23.07
+reverse_light_on_attack_3,fabrication,"missing frame, g=4.5",False,,2352,0,23.07
+reverse_light_on_attack_3,fabrication,Binning,True,10.205,2352,0,23.07
+reverse_light_on_attack_3_masquerade,masquerade,unknown ID,False,,2352,0,23.07
+reverse_light_on_attack_3_masquerade,masquerade,"missing frame, g=1.5",False,,2352,0,23.07
+reverse_light_on_attack_3_masquerade,masquerade,"missing frame, g=2.5",False,,2352,0,23.07
+reverse_light_on_attack_3_masquerade,masquerade,"missing frame, g=4.5",False,,2352,0,23.07
+reverse_light_on_attack_3_masquerade,masquerade,Binning,False,,2352,0,23.07

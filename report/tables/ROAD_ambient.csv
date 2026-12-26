@@ -1,0 +1,56 @@
+capture,rule,duration_s,episodes,alarms,ids,ids_per_episode
+ambient_highway_street_driving_long,unknown ID,3764.318,0,0,0,
+ambient_highway_street_driving_long,"missing frame, g=1.5",3764.318,88,20936,42,5.0
+ambient_highway_street_driving_long,"missing frame, g=2.5",3764.318,39,10418,47,29.0
+ambient_highway_street_driving_long,"missing frame, g=4.5",3764.318,46,4885,48,13.0
+ambient_highway_street_driving_long,Binning,3764.318,8,27,3,1.0
+ambient_dyno_exercise_all_bits,unknown ID,2172.804,0,0,0,
+ambient_dyno_exercise_all_bits,"missing frame, g=1.5",2172.804,72,824,42,6.0
+ambient_dyno_exercise_all_bits,"missing frame, g=2.5",2172.804,51,529,47,7.0
+ambient_dyno_exercise_all_bits,"missing frame, g=4.5",2172.804,49,433,48,8.0
+ambient_dyno_exercise_all_bits,Binning,2172.804,34,123,5,1.0
+ambient_dyno_idle_radio_infotainment,unknown ID,660.784,0,0,0,
+ambient_dyno_idle_radio_infotainment,"missing frame, g=1.5",660.784,12,348,42,23.5
+ambient_dyno_idle_radio_infotainment,"missing frame, g=2.5",660.784,7,238,47,15.0
+ambient_dyno_idle_radio_infotainment,"missing frame, g=4.5",660.784,4,177,48,35.0
+ambient_dyno_idle_radio_infotainment,Binning,660.784,1,4,1,1.0
+ambient_dyno_drive_extended_long,unknown ID,657.876,0,0,0,
+ambient_dyno_drive_extended_long,"missing frame, g=1.5",657.876,6,57,33,9.0
+ambient_dyno_drive_extended_long,"missing frame, g=2.5",657.876,6,65,38,10.0
+ambient_dyno_drive_extended_long,"missing frame, g=4.5",657.876,6,65,38,10.0
+ambient_dyno_drive_extended_long,Binning,657.876,22,62,5,1.0
+ambient_highway_street_driving_diagnostics,unknown ID,469.942,0,0,0,
+ambient_highway_street_driving_diagnostics,"missing frame, g=1.5",469.942,0,0,0,
+ambient_highway_street_driving_diagnostics,"missing frame, g=2.5",469.942,0,0,0,
+ambient_highway_street_driving_diagnostics,"missing frame, g=4.5",469.942,0,0,0,
+ambient_highway_street_driving_diagnostics,Binning,469.942,0,0,0,
+ambient_dyno_drive_basic_short,unknown ID,444.751,0,0,0,
+ambient_dyno_drive_basic_short,"missing frame, g=1.5",444.751,23,27,1,1.0
+ambient_dyno_drive_basic_short,"missing frame, g=2.5",444.751,0,0,0,
+ambient_dyno_drive_basic_short,"missing frame, g=4.5",444.751,0,0,0,
+ambient_dyno_drive_basic_short,Binning,444.751,0,0,0,
+ambient_dyno_drive_radio_infotainment,unknown ID,390.456,0,0,0,
+ambient_dyno_drive_radio_infotainment,"missing frame, g=1.5",390.456,2,35,22,17.0
+ambient_dyno_drive_radio_infotainment,"missing frame, g=2.5",390.456,1,24,24,24.0
+ambient_dyno_drive_radio_infotainment,"missing frame, g=4.5",390.456,1,24,24,24.0
+ambient_dyno_drive_radio_infotainment,Binning,390.456,3,11,3,1.0
+ambient_dyno_drive_extended_short,unknown ID,359.81,0,0,0,
+ambient_dyno_drive_extended_short,"missing frame, g=1.5",359.81,7,55,26,8.0
+ambient_dyno_drive_extended_short,"missing frame, g=2.5",359.81,7,63,30,9.0
+ambient_dyno_drive_extended_short,"missing frame, g=4.5",359.81,7,63,30,9.0
+ambient_dyno_drive_extended_short,Binning,359.81,20,82,5,1.0
+ambient_dyno_drive_benign_anomaly,unknown ID,456.456,0,0,0,
+ambient_dyno_drive_benign_anomaly,"missing frame, g=1.5",456.456,31,624,42,3.0
+ambient_dyno_drive_benign_anomaly,"missing frame, g=2.5",456.456,25,356,47,8.0
+ambient_dyno_drive_benign_anomaly,"missing frame, g=4.5",456.456,26,222,48,2.0
+ambient_dyno_drive_benign_anomaly,Binning,456.456,2,10,3,1.5
+ambient_dyno_reverse,unknown ID,51.434,0,0,0,
+ambient_dyno_reverse,"missing frame, g=1.5",51.434,0,0,0,
+ambient_dyno_reverse,"missing frame, g=2.5",51.434,0,0,0,
+ambient_dyno_reverse,"missing frame, g=4.5",51.434,0,0,0,
+ambient_dyno_reverse,Binning,51.434,0,0,0,
+ambient_dyno_drive_winter,unknown ID,47.731,0,0,0,
+ambient_dyno_drive_winter,"missing frame, g=1.5",47.731,0,0,0,
+ambient_dyno_drive_winter,"missing frame, g=2.5",47.731,0,0,0,
+ambient_dyno_drive_winter,"missing frame, g=4.5",47.731,0,0,0,
+ambient_dyno_drive_winter,Binning,47.731,0,0,0,

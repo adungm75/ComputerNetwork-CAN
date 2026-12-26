@@ -224,3 +224,18 @@ xử lý của bộ phát hiện. Online không gọi chức năng này.
 `scripts/demo_carla.py`, cảnh `config/scenarios/carla_demo.yaml`. Bus là mô hình SimPy, không phải vcan0. Phanh
 hiệu chỉnh bằng `--calibrate`: `max_brake_torque`, và giảm lực hãm động cơ mặc định của CARLA (vốn thêm
 khoảng 6 m/s² khi nhả ga). Đây là minh họa định tính; số liệu của bài lấy từ sim2d.
+
+## Dữ liệu xe thật (ROAD)
+`python -m canav.experiments.road --data ../data/road`; bộ dữ liệu của Verma và cộng sự (2024), tải tại
+https://zenodo.org/records/10462796 (CC BY 4.0), không đưa vào repo. ROAD không có ma trận message và counter đã
+biết nên chỉ chạy được luật ID lạ, luật thiếu frame và Binning. Học chu kỳ từ `ambient_dyno_drive_basic_long` (21
+phút); 11 bản ghi không tấn công còn lại (2.63 giờ) đo báo động giả; 29 bản ghi tấn công có khoảng chèn đo phát hiện
+(4 bản ghi `accelerator` không có khoảng chèn nên bỏ). Không đo được thời hạn phanh trên dữ liệu ghi sẵn.
+
+Kết quả (`report/tables/ROAD_*.csv`):
+- **ID lạ**: 0 báo động giả trong 2.63 giờ, bắt 3/3 bản ghi fuzzing.
+- **Binning**: bắt 13/13 bản ghi chèn frame, trung vị 8.3 ms, chậm nhất 113 ms; 0/13 bản ghi mạo danh; 34 đợt báo
+  động giả mỗi giờ.
+- **Thiếu frame 2.5 T**: 52 đợt báo động giả mỗi giờ, trong khi log vcan0 không có đợt nào. 4/11 bản ghi không có
+  đợt nào; phần lớn các đợt còn lại là nhiều ID cùng ngừng một lúc, có lúc cả bus im trên 50 ms. Dữ liệu không cho
+  biết đó là ECU ngừng gửi hay thiết bị ghi mất frame. Tăng ngưỡng lên 4.5 T không giảm được (53 đợt mỗi giờ).

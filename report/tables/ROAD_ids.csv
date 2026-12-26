@@ -1,0 +1,7 @@
+set,ids
+IDs in the training capture,106
+mean period <= 100 ms,48
+"monitored, g=1.5",42
+"monitored, g=2.5",47
+"monitored, g=4.5",48
+"monitored, Binning",47
