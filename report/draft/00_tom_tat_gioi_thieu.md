@@ -9,13 +9,14 @@ Bài này xác định phải phát hiện một cuộc tấn công trên bus CA
 được va chạm, và thiết kế mạng thế nào để kịp thời hạn đó. Chúng tôi cho chính mã ECU của một mạng CAN 10 nút
 chạy trên mô hình bus có phân xử, nối vòng kín với một xe mô phỏng. Không có phát hiện, cả năm kiểu tấn công
 chặn được lệnh hoặc dữ liệu AEB đều gây va chạm ở 30/30 lần chạy từ 20 km/h trở lên. Thời hạn phát hiện bằng
-giới hạn động học trừ độ trễ của chuỗi AEB; thời hạn tìm được trong mô phỏng luôn dài hơn giá trị tính (360/360
-trường hợp chặn AEB hoặc Perception im lặng, dư 20–38 ms). Thời hạn xấu nhất giảm từ 306 ms ở 50 km/h xuống 89 ms ở
-60 km/h. Bộ phát hiện cửa sổ 100 ms phát hiện đủ mọi lần nhưng vẫn để xảy ra va chạm ở 3/30 đến 9/30 lần tại
+giới hạn động học trừ độ trễ của chuỗi AEB; thời hạn tìm được trong mô phỏng luôn dài hơn giá trị tính (2250/2250
+trường hợp, dư ít nhất 20 ms). Thời hạn xấu nhất giảm từ 296 ms ở 50 km/h xuống 85 ms ở
+60 km/h. Bộ phát hiện cửa sổ 100 ms phát hiện đủ mọi lần nhưng vẫn để xảy ra va chạm ở 4/30 đến 11/30 lần tại
 60 km/h khi AEB bị chặn hoặc Perception im lặng; ở cùng tốc độ, luật kiểm từng frame không để xảy ra va chạm
 nào với các tấn công nó phát hiện được. Đổi bitrate hay
 gán ID gần như không nới thời hạn, còn rút chu kỳ message vật cản từ 50 xuống 20 ms vừa nới thời hạn vừa rút
-thời gian phát hiện, với giá là tải bus tăng từ 17.6 lên 24.9 %. Mạo danh hoàn hảo không bị phương pháp nào ở đây
+thời gian phát hiện, với giá là tải bus tăng từ 17.6 lên 24.9 %. Trên 2.63 giờ dữ liệu xe
+thật, luật báo mất frame báo động giả 52 đợt mỗi giờ, và phanh theo cấp không gỡ được mâu thuẫn này. Mạo danh hoàn hảo không bị phương pháp nào ở đây
 phát hiện và cần xác thực message.
 
 ## 1. Giới thiệu

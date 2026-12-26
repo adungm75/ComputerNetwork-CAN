@@ -1,0 +1,17 @@
+\begin{abstract}
+Intrusion detection for the Controller Area Network (CAN) is mostly judged by accuracy. For autonomous emergency braking
+(AEB), a correct alarm is useless if it comes too late. We derive how late it may come: an attack that suppresses braking
+must be detected within $D(v)=L_{\max}(v)-L_0$, the kinematic braking budget minus the latency of the CAN-based AEB
+chain. We test this deadline in a closed loop of ten nodes, a bit-timed bus model and a vehicle approaching a
+stationary obstacle, with six attacks and \NumDetectorConfigs{} detector configurations. In \NumDeadlineCases{} runs the simulated
+deadline is never shorter than predicted; its worst case is \DFifty\ms{} at 50\kmh{} and \DSixty\ms{} at 60\kmh. Detectors
+that recognize every silenced sensor still end in \WinShortColl{} to \WinLongColl{} collisions in 30 runs, depending
+only on their speed. Bit rate, identifier assignment and bus count hardly move the deadline, whereas the period of the
+sensor message does; we give a rule that bounds it. Processing times were measured over one hour. On
+\RoadHours\,h of real-vehicle traffic, however, the rule that detects silence raises \RoadGapRate{} false-alarm episodes per hour, and
+graded braking does not remove this conflict. Masqueraded messages remain undetected by all tested detectors.
+\end{abstract}
+\begin{IEEEkeywords}
+Controller area network, autonomous emergency braking, intrusion detection, detection latency, functional safety,
+automotive security
+\end{IEEEkeywords}

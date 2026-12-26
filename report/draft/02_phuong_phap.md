@@ -19,7 +19,8 @@
 - Ghi đè instance chưa gửi (overwrite), lỗi khung theo xác suất mỗi lần truyền (khung lỗi 31 bit,
   truyền lại), TEC +8/−1, error-passive > 127, bus-off > 255, phục hồi sau 128 × 11 bit.
 - Chuỗi nhân quả: task tiêu thụ (Control, AEB, Planning) có chu kỳ và thời gian thực thi; output
-  mang `origin_ts` mới nhất của input → e2e = lúc gửi xong − origin. Thời gian thực thi là **giả định**.
+  mang `origin_ts` mới nhất của input → e2e = lúc gửi xong − origin. Thời gian thực thi trong phần vòng hở là **giả định**;
+  phần vòng kín dùng số đo (4.7).
 - Kiểm chứng mô hình (E0, Hình 2; không phải đóng góp của bài): tải mô phỏng và lý thuyết cùng 17.58 % ở
   500 kbit/s, log candump trên vcan0 17.56 %; R_max ≤ WCRT ở cả 18/18 ID. Cách kết hợp mô phỏng với WCRT
   cho CAN đã có ở Chung và Lee (2026); ở đây chỉ dùng để tin được mô hình trong các thí nghiệm sau.
@@ -85,7 +86,9 @@ Tải tổng hợp: frame 8 byte, chu kỳ 10 ms, mỗi message một node, ID c
   (chặn bản thật, thay bằng bản giả đúng chu kỳ, counter và CRC). Tấn công bắt đầu 1 ms trước frame quyết định
   của lần phanh đầu tiên.
 - **Phản ứng**: ECU phanh tự phanh 6 m/s² khi có cảnh báo. Bộ phát hiện đặt ngay trong ECU phanh, vì khi bus nghẽn
-  thì cảnh báo từ nút khác không tới được. Thời gian xử lý của bộ phát hiện chưa tính.
+  thì cảnh báo từ nút khác không tới được. Bộ phát hiện coi như tức thời; đo thật mất 0.23 ms mỗi frame (p99).
+- **Thời gian xử lý**: p99 của từng ECU đo trong 1 giờ chạy online trên máy tính cá nhân, làm tròn lên ms (Perception 7,
+  Planning 4, Control 2, AEB 1, cảm biến 2 ms); một phần N2 nhân các số này với 0–4.
 
 ## 4.8 Thời hạn phát hiện
 
@@ -103,4 +106,6 @@ kiểm tra điều này. Thời hạn thật được tìm bằng chia đôi (sa
 | N1 | 6 tấn công × 10–60 km/h; flood 50–100 % | tỉ lệ và tốc độ va chạm khi không phát hiện |
 | N2 | tấn công × tốc độ; lúc bắt đầu; mức phanh; độ dốc phanh; quét mịn 58–60.5 km/h | thời hạn thật so với D(v) |
 | N3 | cửa sổ 10–200 ms × k = 2–5; luật từng frame; Binning (Blevins 2021) | độ trễ, va chạm, báo động giả |
-| N4 | ID, bitrate, chu kỳ ObjectList, 1/2 bus | L0 và thời hạn |
+| N4 | ID, bitrate, chu kỳ ObjectList, 1/2 bus; chu kỳ 10–50 ms × 55–62 km/h | L0, thời hạn, quy tắc chu kỳ |
+| N5 | 4 chính sách phanh theo mức nghi ngờ | va chạm khi bị tấn công; hại của báo động giả |
+| ROAD | luật ID lạ, thiếu frame, Binning trên dữ liệu xe thật | phát hiện, báo động giả |

@@ -1,0 +1,46 @@
+\section{Discussion}
+\label{sec:discussion}
+\subsection{Design Implications}
+\begin{enumerate}
+\item \emph{Derive message periods from the deadline, not from bus load.} Rule~\eqref{eq:period} is a one-line check for a
+design speed and a detector. In our network it asks for at most \RulePeriodSixty\ms{} instead of 50\ms{} at 60\kmh.
+\item \emph{Judge detectors by outcome.} For a safety function, the share of attacks detected before the
+deadline belongs next to detection and false-positive rates.
+\item \emph{Place detector and reaction in the brake unit}, check frame by frame, and tolerate a single error.
+\item \emph{Let the watchdog observe the input of AEB}, not only the drive commands. Otherwise a flood of 90\,\% starves
+Perception without anyone noticing.
+\item \emph{Brake fully or not in time.} Light braking on a lost signal, as in the original watchdog, does not
+prevent the collision from 20\kmh{} upwards.
+\end{enumerate}
+
+\subsection{Limitations}
+\textbf{Vehicle and scenario.} The model is kinematic, with a straight road, a stationary target and, except for one
+experiment, immediate brakes. Planning ignores obstacles, so the collision rates are those of AEB alone and not of
+a complete vehicle. The deadline depends on the chosen values $\tau=1.5$\,s and $a=6$\mss.
+
+\textbf{Platform.} Processing times were measured on a personal computer. The factor-of-four study indicates the
+trend, but no measurement on automotive hardware was made. Arbitration is simulated; the recorded traffic comes from a
+virtual interface without it. The detectors act instantaneously in the simulation; their measured cost is far
+below the deadline.
+
+\textbf{Attacks.} Bus-off is modeled as an error in every transmission, not at the level of the attacker's
+synchronization. No attacker adapts to the detector, e.g., by staying just below its thresholds.
+
+\textbf{Statistics.} With 30 runs, no observed collision is still compatible with a probability of up to 11\,\%. The
+thresholds ($g=2.5$, $2/6$, graded levels) were chosen, not optimized, and false alarms on a real vehicle were
+evaluated on a single model.
+
+\section{Conclusion}
+An attack on the CAN chain of AEB has to be detected within $D(v)=\Lmax(v)-L_0$, which in our network leaves
+\DFifty\ms{} at 50\kmh{} and \DSixty\ms{} at 60\kmh{} in the worst case. In closed loop this bound was never optimistic
+over \NumDeadlineCases{} runs. It separates detectors that a detection rate cannot separate, and it shows that the
+period of the sensor message, unlike bit rate, priority or bus count, decides whether a silent sensor is noticed in
+time. The open problem is the cost of reacting: on real-vehicle traffic the simple silence rule raises far too many
+false alarms for automatic full braking, and grading the reaction did not resolve the conflict. Future work should
+address message authentication against masquerade, silence rules that tolerate pauses of the whole bus, and
+measurements on automotive hardware.
+
+\section*{Reproducibility}
+All parameters, seeds and result tables are kept with the source code. The measured
+numbers and tables in this paper are generated from these result tables by a script. The ROAD dataset is
+available under CC BY 4.0~\cite{verma2024}.

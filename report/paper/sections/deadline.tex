@@ -1,0 +1,70 @@
+\section{Detection Deadline}
+\label{sec:deadline}
+\subsection{Kinematic Budget and Deadline}
+A vehicle approaches a stationary obstacle at speed $v$. Let $t=0$ be the instant at which the gap equals
+$v\tau$, i.e., the TTC crosses its threshold. If full deceleration $a$ starts at $t_b$, the vehicle
+travels $vt_b+v^2/(2a)$ until standstill. It stops in time if and only if
+\begin{equation}
+t_b\le\Lmax(v)=\tau-\frac{v}{2a}.
+\label{eq:lmax}
+\end{equation}
+Without an attack, braking starts at $t_b=L_0$, where $L_0$ is the latency of the AEB chain: sampling of the
+vehicle state, period and processing of Perception, bus delays, and period and processing of the AEB
+task. The remaining slack is available to a detector (Fig.~\ref{fig:timeline}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>=Stealth]
+\draw[->,inkb] (0,0) -- (8.4,0) node[below left=1pt and -2pt] {$t$};
+\foreach \x/\l in {0.4/{$0$},3.0/{$L_0$},5.3/{},7.3/{$\Lmax(v)$}} \draw[inkb] (\x,0.1) -- (\x,-0.1) node[below] {\l};
+\node[above,align=center,font=\scriptsize] at (0.55,0.72) {TTC\\$=\tau$};
+\node[above,align=center,font=\scriptsize,text=stwo] at (3.0,0.72) {attack blocks\\first braking};
+\node[above,align=center,font=\scriptsize,text=sone] at (5.3,0.72) {detection,\\local braking};
+\node[above,align=center,font=\scriptsize] at (7.3,0.72) {last safe\\braking};
+\draw[stwo,line width=0.9pt,->] (3.0,0.7) -- (3.0,0.12);
+\draw[sone,line width=0.9pt,->] (5.3,0.7) -- (5.3,0.12);
+\draw[inkb,->] (0.4,0.7) -- (0.4,0.12);
+\draw[inkb,->] (7.3,0.7) -- (7.3,0.12);
+\draw[<->,inkb] (0.4,-0.75) -- node[fill=white,inner sep=1.5pt] {AEB chain} (3.0,-0.75);
+\draw[<->,sone,line width=0.8pt] (3.0,-0.75) -- node[fill=white,inner sep=1.5pt] {$D(v)$} (7.3,-0.75);
+\end{tikzpicture}
+\caption{The detection deadline $D(v)$ is what the AEB chain leaves of the braking budget.}
+\label{fig:timeline}
+\end{figure}
+
+\begin{proposition}
+\label{prop:deadline}
+Let an attack that suppresses braking start at $t_a$ and let local braking at $a$ start $\delta$ after
+$t_a$. Assume that the vehicle keeps its speed while it does not brake. Then a collision is avoided for every
+onset $t_a$ if and only if
+\begin{equation}
+\delta\le D(v)=\Lmax(v)-L_0 .
+\label{eq:deadline}
+\end{equation}
+\end{proposition}
+\begin{proof}
+If $t_a\le L_0$, no braking has taken place, local braking starts at $t_a+\delta$, and by~\eqref{eq:lmax}
+the vehicle is safe iff $\delta\le\Lmax(v)-t_a$. The right-hand side is smallest, namely $D(v)$, for
+$t_a=L_0$. If $t_a=L_0+s$ with $s>0$, the vehicle has already braked for $s$ and moves at $v'=v-as$. The
+total distance $vL_0+(vs-\tfrac12as^2)+v'\delta+v'^2/(2a)$ equals $vL_0+v'\delta+v^2/(2a)$, so the vehicle
+is safe iff $\delta\le\tfrac{v}{v'}D(v)$, which exceeds $D(v)$.
+\end{proof}
+
+The worst attack therefore starts just before the first braking would. The assumption of constant speed is
+optimistic if a cruise controller accelerates again after a late onset, and pessimistic in that it ignores
+rolling resistance; Section~\ref{sec:rq2} quantifies both.
+
+\subsection{Consequence for Message Periods}
+Consider a silent Perception and a detector that declares a message missing when its last frame is older
+than $gT$. The batch that would first trigger AEB is sampled at most $T+T_v$ after the threshold crossing,
+where $T_v$ is the sampling period of the vehicle state, and leaves Perception after its processing time
+$C_P$. If this batch is lost, the previous one is $T$ older, and the alarm is raised $gT$ after that one.
+Safety for every phase requires
+\begin{equation}
+gT+T_v+C_P\le\Lmax(v).
+\label{eq:period}
+\end{equation}
+The bus transmission time (\TxObject\ms{} per frame) is negligible here. Rule~\eqref{eq:period} bounds the
+period of the object message for a design speed. It contains neither the bit rate nor the
+identifier: as long as the bus is not overloaded, both change delays of a fraction of a
+millisecond, whereas $T$ enters with the factor $g$.

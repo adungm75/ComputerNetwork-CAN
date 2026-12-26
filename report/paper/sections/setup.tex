@@ -1,0 +1,56 @@
+\section{Experimental Setup}
+\label{sec:setup}
+\subsection{Closed-Loop Simulation}
+The nine control units are Python classes that run unchanged in two environments: as separate
+processes on a Linux virtual CAN interface, and inside a discrete-event simulation in which their clock
+is the simulated time. The experiments use the latter because a virtual CAN interface has no arbitration:
+a flood does not delay anybody there. The simulated bus models identifier arbitration without preemption,
+bit times with worst-case stuffing (95 bits for 4-byte and 135 bits for 8-byte frames), error frames,
+retransmission, error counters and bus-off. Payloads are encoded and checked as on the real interface. As a
+plausibility check, simulated and analytical bus load agree (\LoadBase\,\%), and all simulated response
+times stay below the worst-case bounds of~\cite{davis2007}.
+
+The vehicle is a kinematic model with a step of $T_v=10$\ms. It approaches a stationary vehicle on a
+straight road at constant speed. This corresponds to the car-to-car rear stationary scenario of
+Euro~NCAP, which tests AEB-only systems at 10--80\kmh~\cite{euroncap2024}; we cover 10--60\kmh{}, plus
+single points up to 62\kmh. Planning is made blind to obstacles so that AEB is the only function that can
+prevent the collision. Brakes act immediately unless stated otherwise, and rolling resistance adds
+0.1\mss.
+
+Each configuration is repeated with 30 seeds, which change the phases of all units and the phase of the
+TTC crossing. Collision rates are given with Wilson 95\,\% intervals: 0/30 is compatible with a true
+probability of up to 11\,\%, and 30/30 with one as low as 89\,\%.
+
+\subsection{Processing Times}
+Processing times enter $L_0$ and the period rule. We recorded every cycle of every unit for one hour on a
+personal computer (Table~\ref{tab:exec}). The simulation uses the 99th percentile rounded up to the next
+millisecond, e.g., \ExecPerception\ms{} for Perception and \ExecAEB\ms{} for AEB. These are times of
+Python processes on a desktop operating system, not of automotive microcontrollers;
+Section~\ref{sec:cost} therefore varies them by a factor of up to four.
+
+\subsection{Attacks and Onset}
+Unless stated otherwise, the attack starts 1\ms{} before the frame that would cause the first braking:
+the worst case according to Proposition~\ref{prop:deadline}. The deadline of a case is found by
+bisection with a tolerance of 2\ms{} over an imposed detection time, after which the brake unit
+brakes.
+
+\subsection{Detectors}
+All detectors listen at the brake unit.
+\begin{itemize}
+\item \emph{Window rules}: load, frames per identifier, gaps, unknown identifiers and end-to-end errors are
+evaluated per window of 10--200\ms. Load and counts raise an alarm when they deviate by more than $k$
+standard deviations from training traffic, $k\in\{2,\dots,5\}$.
+\item \emph{Per-frame rules}: an alarm is raised by an unknown identifier, by a periodic identifier
+silent for $g=2.5$ periods, or by $m$ end-to-end errors among the last $n$ frames of an identifier
+($m/n=1/1$ or $2/6$). No window has to fill.
+\item \emph{Binning}~\cite{blevins2021}: an alarm is raised when six consecutive frames of an identifier span
+less than $\alpha=3.5$ mean periods. It targets injected frames, not missing ones.
+\end{itemize}
+
+\subsection{Traffic for False Alarms}
+We use four sources without attacks: ideal simulated traffic, simulated traffic with 0.1\,\% random frame
+loss, \OnlineHours\,h of traffic recorded on the virtual CAN interface with the scheduling jitter of the
+operating system, and \RoadHours\,h of traffic from a real vehicle, the ambient captures of the ROAD
+dataset~\cite{verma2024} that were not used for training. Alarms closer than 1\,s count as one
+episode. When no episode occurs in time $\Theta$, we report $3/\Theta$ as the 95\,\% upper bound of a
+Poisson rate.

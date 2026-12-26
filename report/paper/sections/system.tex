@@ -1,0 +1,79 @@
+\section{System and Threat Model}
+\subsection{Network and AEB Chain}
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>=Stealth,
+  ecu/.style={draw=inkb,rounded corners=1.5pt,minimum height=5.2mm,inner xsep=3pt,align=center},
+  aeb/.style={ecu,draw=stwo,line width=0.9pt}]
+\draw[line width=1.6pt,inkb] (0,0) -- (8.3,0) node[pos=0.0,above right=-1pt and -1pt,font=\scriptsize]{};
+\node[ecu] (cs) at (0.75,1.0) {Chassis\\sensors};
+\node[ecu] (gn) at (2.05,1.0) {GNSS};
+\node[aeb] (pe) at (3.45,1.0) {Perception};
+\node[ecu] (pl) at (5.05,1.0) {Planning};
+\node[aeb] (ae) at (6.35,1.0) {AEB};
+\node[ecu] (hm) at (7.55,1.0) {Body/\\HMI};
+\node[ecu] (co) at (1.0,-1.0) {Control};
+\node[ecu] (st) at (2.75,-1.0) {Steering\\actuator};
+\node[aeb] (br) at (4.75,-1.0) {Brake actuator\\+ detector};
+\node[ecu] (gw) at (6.95,-1.0) {UDP gateway};
+\foreach \n in {cs,gn,pl,hm} \draw[inkb] (\n.south) -- (\n.south |- 0,0);
+\foreach \n in {co,st,gw} \draw[inkb] (\n.north) -- (\n.north |- 0,0);
+\draw[stwo,line width=0.9pt,->] (pe.south) -- (3.45,0.03);
+\draw[stwo,line width=0.9pt,<->] (ae.south) -- (6.35,0.03);
+\draw[stwo,line width=0.9pt,->] (4.75,-0.03) -- (br.north);
+\node[font=\scriptsize,text=inkb,anchor=north] at (3.75,-0.05) {CAN, 500 kbit/s};
+\end{tikzpicture}
+\caption{The ten-node network. The AEB chain (orange) crosses the bus twice; the detector listens at the
+brake unit.}
+\label{fig:network}
+\end{figure}
+
+Fig.~\ref{fig:network} shows the network: ten nodes on one classical CAN bus at 500\,kbit/s with 20
+messages, whose worst-case load is \LoadBase\,\%. Table~\ref{tab:messages} lists the messages that
+matter here. Lower identifiers win arbitration; the brake request has the lowest one. All periodic
+messages carry a 4-bit alive counter and an 8-bit CRC over payload and identifier (end-to-end
+protection). These detect corruption and loss, but they are not cryptographic.
+
+Perception samples the environment and sends eight \texttt{ObjectList} frames, sorted by distance, every
+$T=50$\ms. The AEB task runs every 10\ms, computes $\mathrm{TTC}=d/|v_\mathrm{rel}|$ for objects in the
+driving corridor, and requests a deceleration of $a=6$\mss{} when the TTC falls below
+$\tau=1.5$\,s. The brake unit applies the request immediately; it also contains a watchdog that brakes
+mildly (1.6\mss) when no throttle/brake command has arrived for three cycles.
+
+\begin{table}[t]
+\caption{Messages Relevant to the AEB Chain}
+\label{tab:messages}
+\centering
+\footnotesize
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Message & Sender $\rightarrow$ receiver & ID & Period \\
+\midrule
+\texttt{AEB\_BrakeRequest} & AEB $\rightarrow$ brake & 0x010 & 10\ms \\
+\texttt{ThrottleBrake\_Cmd} & Control $\rightarrow$ brake & 0x101 & 10\ms \\
+\texttt{WheelSpeed}, \texttt{IMU} & chassis $\rightarrow$ control & 0x200--201 & 10\ms \\
+\texttt{ObjectList\_0..7} & Perception $\rightarrow$ AEB & 0x300--307 & 50\ms \\
+\texttt{TargetPath\_0..1} & Planning $\rightarrow$ control & 0x400--401 & 50\ms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Attacker}
+The attacker controls one node on the bus and knows the message matrix, including the end-to-end
+protection. It cannot modify the brake unit. We consider six attacks:
+\begin{itemize}
+\item \emph{Flood}: frames with ID 0x000 occupy the bus.
+\item \emph{Silent Perception}: Perception stops sending.
+\item \emph{Request suspension}: \texttt{AEB\_BrakeRequest} is suppressed at its sender.
+\item \emph{Bus-off}: every transmission attempt of the request is destroyed until the AEB node leaves
+the bus, the effect of attacks such as WeepingCAN~\cite{bloom2021}.
+\item \emph{Spoofed request}: each genuine request is followed by a forged ``no braking'' frame with
+the next counter value and a valid CRC.
+\item \emph{Masquerade}: the genuine request is suppressed and replaced by ``no braking'' frames with
+correct identifier, period, counter and CRC.
+\end{itemize}
+
+\subsection{Detection and Reaction}
+Detector and reaction reside in the brake unit. An alarm raised elsewhere would have to cross the very bus
+that may be blocked. After an alarm the brake unit decelerates at 6\mss{} regardless of what it
+receives.

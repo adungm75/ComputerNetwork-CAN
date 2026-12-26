@@ -1,0 +1,44 @@
+% Overleaf: upload this folder, main document main.tex, compiler pdfLaTeX (default).
+% numbers.tex and figures/*.pdf are generated: python -m canav.analysis.paper
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[utf8]{inputenc}
+\usepackage[T5,T1]{fontenc}   % T5: Vietnamese letters in the author names
+\usepackage{tgtermes}         % Times
+\newcommand{\vn}[1]{{\fontencoding{T5}\selectfont #1}}
+\usepackage{cite,amsmath,amssymb,amsthm,booktabs,graphicx,xcolor,tabularx,url,microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\newtheorem{proposition}{Proposition}
+\newcommand{\Lmax}{L_{\max}}
+\newcommand{\kmh}{\,km/h}
+\newcommand{\ms}{\,ms}
+\newcommand{\mss}{\,m/s$^2$}
+\input{numbers}
+\graphicspath{{figures/}}
+\definecolor{ink}{HTML}{0B0B0B}
+\definecolor{inkb}{HTML}{52514E}
+\definecolor{sone}{HTML}{2A78D6}
+\definecolor{stwo}{HTML}{EB6834}
+
+\begin{document}
+\title{How Fast Must a CAN Attack Be Detected?\\ Detection Deadlines for Emergency Braking}
+
+\author{\IEEEauthorblockN{\vn{Hoàng Anh Dũng} and \vn{Vương Nhật Anh}}
+\IEEEauthorblockA{\textit{[Department], [University]}\\
+{[City]}, Vietnam\\
+\{[email], [email]\}}}
+\maketitle
+
+\input{sections/abstract}
+\input{sections/intro}
+\input{sections/related}
+\input{sections/system}
+\input{sections/deadline}
+\input{sections/setup}
+\input{sections/results}
+\input{sections/discussion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}

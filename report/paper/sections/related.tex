@@ -1,0 +1,62 @@
+\section{Related Work}
+\textbf{Vehicle safety under CAN attacks.}
+Berdich and Groza~\cite{berdich2024} inject replay, fuzzing and denial-of-service (DoS) behavior into
+Simulink models of AEB and adaptive cruise control (ACC), relate impact speed to injury severity, and
+derive the \emph{rate} at which an intrusion detection system (IDS) must recognize malicious frames.
+Their model advances in steps of 100\ms{} and does not represent bus arbitration, so it does not address
+detection \emph{time}. Ruan \emph{et al.}~\cite{ruan2026} connect OpenPilot, CARLA and a virtual CAN
+bus with priority arbitration to study ACC under DoS. Their runtime monitor warns of an
+approaching safety violation and yields a maximum admissible delay for the current situation; it does
+not brake, and its warning delay refers to the instant at which the true TTC crosses a threshold, not to
+the start of the attack. Gautham \emph{et al.}~\cite{gautham2022} observe that delayed CAN packets
+make AEB compute the TTC late and that monitoring the network reveals this earlier than monitoring the
+function, without reporting delays on the bus.
+
+\textbf{Detection delay and collision avoidance.}
+Ben Othmane \emph{et al.}~\cite{benothmane2026} let an IDS switch ACC to emergency braking and prove that
+collisions are avoided if the detection delay does not exceed the reaction time contained in the ACC
+following distance, assuming a perfect IDS. AEB has no such reserve: it acts when the following distance
+is already lost. What remains after the latency of the chain is less than 0.1\,s in our worst case at
+60\kmh, so network and detector delays can no longer be absorbed by an assumption. Sharma
+\emph{et al.}~\cite{sharma2026} use the same kinematic budget to decide whether perception may be
+offloaded to the cloud; attacks and CAN are outside their scope.
+
+\textbf{CAN intrusion detection.}
+Blevins \emph{et al.}~\cite{blevins2021} benchmark four timing-based detectors on the ROAD
+data~\cite{verma2024}; the best one raises an alarm when the last six frames of an identifier arrive too
+quickly, and we use it as a baseline. Moriano \emph{et al.}~\cite{moriano2026} find that masquerade
+attacks remain hard for lightweight unsupervised detectors. Reported latencies range from
+below 2\ms{} for specification-based rules~\cite{subasi2026} to a worst case of 73\ms{} for a
+signal-aware learned detector~\cite{jeong2024}. None of these values is compared with what the vehicle can
+tolerate.
+
+\textbf{Timing analysis.}
+Worst-case response times of CAN frames are well understood~\cite{davis2007,ikumapayi2023} and are
+combined with simulation in~\cite{chung2026}. For chains of asynchronous tasks connected by a bus,
+G\"unzel \emph{et al.}~\cite{gunzel2023,gunzel2024} define maximum reaction time and maximum data age,
+which we adopt to measure the AEB chain when frames are lost.
+
+Table~\ref{tab:related} summarizes the position of this paper. To our knowledge, based on a targeted and
+not a systematic search, no earlier work derives a detection deadline for AEB that includes the CAN chain
+and uses it to select detectors and network parameters.
+
+\begin{table}[t]
+\caption{Closest Related Work}
+\label{tab:related}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & \cite{berdich2024} & \cite{ruan2026} & \cite{benothmane2026} & \cite{sharma2026} & Ours \\
+\midrule
+Function & AEB, ACC & ACC & ACC & AEB & AEB \\
+Bus arbitration in the loop & -- & \checkmark & -- & -- & \checkmark \\
+Bit timing, errors, bus-off & -- & -- & -- & -- & \checkmark \\
+Attack types & 3 & 1 & 1 & 0 & 6 \\
+Bound on detection time & -- & runtime & assumed & -- & derived \\
+Reaction in the loop & -- & warning & braking & -- & braking \\
+Network parameters varied & -- & -- & -- & -- & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}

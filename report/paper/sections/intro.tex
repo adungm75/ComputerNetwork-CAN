@@ -1,0 +1,49 @@
+\section{Introduction}
+Autonomous emergency braking (AEB) is the last layer that can prevent a rear-end collision. In a
+distributed vehicle architecture it is not one device but a chain across the in-vehicle network:
+a perception unit broadcasts the objects ahead, an AEB unit computes the time to collision (TTC),
+and a brake unit executes the resulting request. When this chain runs over a Controller Area Network
+(CAN), every link is exposed. CAN does not authenticate senders, so one compromised node can saturate
+the bus, silence another node, or speak in its name.
+
+Intrusion detection is the usual answer, and detectors are usually ranked by accuracy. A recent
+survey notes that latency and computational cost are reported far less often than
+accuracy~\cite{ghadi2026}. For AEB this omission matters: a detector that recognizes
+every attack, but does so 100\ms{} too late, leaves the vehicle exactly where an undetected
+attack would. The design question is therefore not only \emph{whether} an attack is detected but
+\emph{by when} it must be detected, and which network makes that instant reachable.
+
+This paper answers the question for a ten-node CAN network that controls a simulated autonomous
+vehicle. We state how much time a detector has, check the statement in closed loop, and use it to
+choose detectors and network parameters. We ask:
+
+\begin{itemize}
+\item[\textbf{RQ1}] What does an undetected attack on the AEB chain do to the vehicle?
+\item[\textbf{RQ2}] How long after its onset may an attack be detected if local braking is still to
+prevent the collision?
+\item[\textbf{RQ3}] Which detectors meet this deadline, and at what false-alarm cost?
+\item[\textbf{RQ4}] Which network parameters move the deadline or the time needed to detect?
+\end{itemize}
+
+Our contributions are the following.
+\begin{enumerate}
+\item \emph{A detection deadline for AEB}, $D(v)=\Lmax(v)-L_0$, that subtracts the latency of the
+CAN-based AEB chain from the kinematic braking budget, together with its verification: the deadline
+found by bisection in closed loop is never shorter than the predicted one in \NumDeadlineCases{} runs
+(Sections~\ref{sec:deadline} and~\ref{sec:rq2}).
+\item \emph{An outcome-based comparison of detectors.} Six attacks and
+\NumDetectorConfigs{} detector configurations are judged by whether the vehicle still stops in time.
+Detectors with the same detection rate of 100\,\% differ between \WinShortColl{} and \WinLongColl{}
+collisions in 30 runs (Section~\ref{sec:rq3}).
+\item \emph{A period rule for sensor messages}, $gT+\varepsilon\le\Lmax(v)$, that bounds the period
+$T$ of the object message when silence is declared after $g$ periods. It explains why the period
+is decisive while bit rate, identifier assignment and bus count are not (Section~\ref{sec:rq4}).
+\item \emph{An evaluation of the cost of reacting}: processing times measured over one hour, false
+alarms on simulated, recorded and real-vehicle traffic, and graded braking as a way to soften a false
+alarm (Sections~\ref{sec:cost} and~\ref{sec:road}).
+\end{enumerate}
+
+We do \emph{not} claim the braking budget itself, which has been used in the same form for cloud-based
+emergency braking~\cite{sharma2026}, nor the first study of AEB under CAN
+attacks~\cite{berdich2024}, nor the idea that detection delay must be bounded for braking to succeed,
+which was proved for adaptive cruise control~\cite{benothmane2026}.

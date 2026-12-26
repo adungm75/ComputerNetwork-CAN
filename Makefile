@@ -1,4 +1,4 @@
-.PHONY: setup test lint dbc theory sim-baseline experiments figures demo-2d demo-carla demo-attack experiments-loop gateway-bench budget experiments-online clean-results
+.PHONY: setup test lint dbc theory sim-baseline experiments figures demo-2d demo-carla demo-attack experiments-loop paper gateway-bench budget experiments-online clean-results
 
 UV ?= uv
 
@@ -40,11 +40,14 @@ experiments-online: budget  # requires: vcan0 up; sim2d E0, E7 drop/silent at Co
 	$(UV) run python -m canav.analysis.detector
 	$(UV) run python -m canav.analysis.criteria
 
-experiments-loop:  # closed-loop experiments N1-N4 (about 1 h on 6 cores), then tables, figures, docs
+experiments-loop:  # closed-loop experiments N1-N5 (about 1 h on 6 cores), then tables, figures, docs
 	$(UV) run python -m canav.experiments.loop_run --jobs $(LOOP_JOBS) --config config/experiments/N1_attacks.yaml config/experiments/N2_deadline.yaml config/experiments/N4_design.yaml
 	$(UV) run python -m canav.experiments.loop_detect --jobs $(LOOP_JOBS) --config config/experiments/N3_detector.yaml
 	$(UV) run python -m canav.experiments.loop_graded --jobs $(LOOP_JOBS) --config config/experiments/N5_graded.yaml
 	$(UV) run python -m canav.analysis.loop
+
+paper:  # report/paper/figures/*.pdf + numbers.tex (after make experiments-loop)
+	$(UV) run python -m canav.analysis.paper
 
 figures:  # report/figures/*.png + docs/results.md (after make experiments)
 	$(UV) run python -m canav.analysis.figures

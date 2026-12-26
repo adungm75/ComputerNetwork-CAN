@@ -1,0 +1,240 @@
+\section{Results}
+\subsection{RQ1: Undetected Attacks}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_impact}
+\caption{Mean impact speed when the attack is not detected (30 runs per point, 95\,\% confidence
+intervals; runs without a collision count as zero).}
+\label{fig:impact}
+\end{figure}
+Without an attack, none of the \BaseRuns{} runs ends in a collision. Suppressing the brake request in any way
+(suspension, bus-off, masquerade) or silencing Perception leads to a collision in every run and at every
+speed, at practically the approach speed: \ImpactSuspend\kmh{} at 60\kmh{} (Fig.~\ref{fig:impact}).
+Forged ``no braking'' frames cause \SpoofColl{} collisions in 30 runs at 60\kmh; whether they do depends on
+the relative phase of the units.
+
+A flood that takes the entire bus is less harmful (\ImpactFlood\kmh{} at 60\kmh) because it also blocks the
+throttle/brake command, so that the watchdog of the brake unit applies its light braking. This has a
+counterintuitive consequence. If the flood starts 300\ms{} before the braking instant, a load of 90\,\% is
+\emph{more} dangerous than 100\,\%: the impact speed is \FloodNinetyImpact{} instead of
+\FloodFullImpact\kmh. The commands still pass and keep the watchdog quiet, while the
+\texttt{ObjectList} frames, whose identifiers are higher, starve. At 84\,\%, giving AEB the highest
+priority decides the outcome: \FloodSafeColl{} collisions in 30 runs, against \FloodNaiveColl{} when the
+request has a low priority.
+
+\subsection{RQ2: The Deadline in Closed Loop}
+\label{sec:rq2}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_deadline}
+\caption{Detection deadline when \texttt{AEB\_BrakeRequest} is suspended, and the slowest detection of
+three detectors at 60\kmh.}
+\label{fig:deadline}
+\end{figure}
+Fig.~\ref{fig:deadline} compares the simulated deadline with $D(v)$. The worst case over 30 phases falls from
+\DForty\ms{} at 40\kmh{} to \DFifty\ms{} at 50\kmh{} and \DSixty\ms{} at 60\kmh. Over all
+\NumDeadlineCases{} runs with immediate brakes and full reaction, at 30--62\kmh{} and with all networks and processing
+times, the simulated deadline is longer than the predicted one, by at least \ErrMinAll\ms. When braking is suppressed
+without a flood, the difference is at most \ErrMaxQuiet\ms. At 60\kmh{} the mean difference is \ErrMeanSixty\ms{} and drops to
+\ErrRollSixty\ms{} when rolling resistance is included, which~\eqref{eq:deadline} neglects. The rule is thus
+safe and tight enough to be useful. Under a flood the deadline is longer
+(\DFloodFiftyMean\ms{} on average at 50\kmh) because the watchdog has already reduced the speed.
+
+\textbf{Onset.} Among eight onsets from $-50$ to $+400$\ms{} relative to the first braking, the one just before
+it is the worst, as Proposition~\ref{prop:deadline} states. For later onsets the gain is smaller than the
+factor $v/v'$ suggests, because the cruise controller accelerates again once the request disappears; the
+shortest deadline after a later onset is \OnsetLateMin\ms.
+
+\textbf{Strength of the reaction.} Local braking with 1.6 or 4\mss{} fails in \ReactWeakLost{} of
+\ReactWeakRuns{} runs at 50 and 60\kmh, even when it starts at the onset. This includes the existing
+watchdog level of 1.6\mss. Braking with 8\mss{} extends the worst deadline at 60\kmh{} from \DSixty{} to
+\ReactEight\ms.
+
+\textbf{Brake build-up.} If deceleration rises at 30\,m/s$^3$ (assumed), the worst deadline at 50\kmh{} shrinks
+to \RampFifty\ms, and at 60\kmh{} \RampSixtyBase{} of 30 runs collide even \emph{without} an attack. A real
+brake thus needs either an earlier TTC threshold or a lower design speed.
+
+\subsection{RQ3: Which Detectors Are Fast Enough?}
+\label{sec:rq3}
+\begin{table*}[t]
+\caption{Collisions in 30 Runs (Coll.) and Slowest Detection ($t_d$, ms) at 60\kmh{} When the Brake Unit
+Brakes on Alarm; Windows With $k=3$}
+\label{tab:detectors}
+\centering
+\footnotesize
+\begin{tabular}{@{}l*{5}{rr}@{}}
+\toprule
+ & \multicolumn{2}{c}{Flood} & \multicolumn{2}{c}{Suspension} & \multicolumn{2}{c}{Silent Perception}
+ & \multicolumn{2}{c}{Spoofed request} & \multicolumn{2}{c}{Masquerade} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(l){10-11}
+Detector & Coll. & $t_d$ & Coll. & $t_d$ & Coll. & $t_d$ & Coll. & $t_d$ & Coll. & $t_d$ \\
+\midrule
+\RowsDetectors
+\bottomrule
+\end{tabular}
+\end{table*}
+Table~\ref{tab:detectors} shows the outcome at 60\kmh. For flood, suspension and silence, every window length
+detects the attack in all 30 runs, so the detection rate cannot distinguish them; the number of collisions can. For a
+silent Perception it ranges from \WinShortColl{} (10\ms) to \WinLongColl{} (200\ms). Long windows are too
+late because an attack has to fill part of a window before it is noticed, and the evaluation waits for the
+window to end.
+
+Per-frame rules avoid all collisions for the attacks that violate timing or end-to-end protection. They need at
+most \FrameFlood\ms{} for a flood (first unknown identifier), \FrameSuspend\ms{} for a suspended request, and
+\FrameSilent\ms{} for a silent Perception. The last value is not a property of the algorithm but of the 50\ms{}
+period: the rule has to wait for 2.5 periods.
+
+Binning reacts to forged frames within \BinningSpoof\ms{} but, by design, not to missing ones. No detector
+recognizes the masquerade, which reproduces identifier, period, counter and CRC; all runs collide. Only
+message authentication, or a plausibility check against another source, could help here.
+
+\subsection{RQ4: Network Parameters}
+\label{sec:rq4}
+\begin{table}[t]
+\caption{Network Designs at 60\kmh, Silent Perception}
+\label{tab:design}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & max $L_0$ & worst & missing-frame & in \\
+Design & [ms] & deadline [ms] & rule [ms] & time \\
+\midrule
+\RowsDesign
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_period}
+\caption{The period rule~\eqref{eq:period} (dashed; safe below) and simulated runs in which the
+missing-frame rule is too late.}
+\label{fig:period}
+\end{figure}
+Halving or doubling the bit rate, moving the brake request to a low priority, or splitting the network into two
+buses changes the worst deadline by less than 1\ms{} (Table~\ref{tab:design}), because sampling
+dominates $L_0$, not transmission. The period of \texttt{ObjectList} has two effects in the same direction:
+a shorter period reduces $L_0$ and the time to declare silence.
+
+Fig.~\ref{fig:period} tests rule~\eqref{eq:period} for five periods and five speeds. It predicts a maximum period
+of \RulePeriodSixty\ms{} at 60\kmh. In every configuration that the rule admits, the missing-frame rule is in time
+in all runs. The rule is conservative: some configurations beyond it also pass, such as the baseline of 50\ms{}
+at exactly 60\kmh. The baseline is, however, at its limit. The relative speed is quantized to 0.25\,m/s on the bus,
+which shifts the instant of the first braking, and already at 60.5\kmh{} the 50\ms{} period is too slow in
+\LateFifty{} of 30 runs, against \LateTwenty{} at 20\ms.
+
+Two buses do not protect AEB by themselves. A flood on the perception-side bus does not cross the gateway, but it
+still blocks the object list. The brake unit then sees no unknown identifier, only silence, so detection takes
+as long as for a silent Perception.
+
+\subsection{Cost: Processing Time and False Alarms}
+\label{sec:cost}
+\begin{table}[t]
+\caption{Measured Processing Time per Cycle (ms, One Hour) and Value Used in Simulation}
+\label{tab:exec}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Task & median & 99th pct. & max & used \\
+\midrule
+\RowsExec
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[t]
+\caption{Effect of Processing Time at 60\kmh{} (ms)}
+\label{tab:scale}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Suspension} & \multicolumn{2}{c}{Silent Perception} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Factor & max $L_0$ & deadline & max $L_0$ & deadline \\
+\midrule
+\RowsScale
+\bottomrule
+\end{tabular}
+\end{table}
+\textbf{Processing time.} The per-frame detector needs \DetectorCost\ms{} per frame at the 99th percentile
+(Table~\ref{tab:exec}), including the scan for overdue messages; this is small compared with the deadline.
+Scaling all processing times by up to four (Table~\ref{tab:scale}) lengthens $L_0$ and shortens the deadline
+accordingly, as~\eqref{eq:deadline} predicts. At four times the measured values the worst deadline for a silent
+Perception (\DSilentFour\ms) falls below the \FrameSilent\ms{} that the missing-frame rule needs, so a slow platform
+requires a shorter period.
+
+\textbf{Lost frames.} The common shortcut of tracing a brake request back to the \emph{freshest} input hides losses:
+because eight object frames are sent together, its maximum stays at \FreshestLoss\ms{} even with 10\,\% loss.
+The maximum reaction time~\cite{gunzel2023} for the nearest object rises from \ReactionBase\ms{} without loss to
+\ReactionLossOne\ms{} at 1\,\% and \ReactionLossTen\ms{} at 10\,\% loss, against $\Lmax=\LmaxSixty$\ms{} at 60\kmh. These
+runs neglect the processing time of Perception, which would add about \ExecPerception\ms.
+
+\textbf{False alarms.} In \LossySeconds\,s of simulated traffic with 0.1\,\% benign frame loss, treating a single
+end-to-end error as an attack gives \LossyStrict{} false alarms, and the 100\ms{} window gives \LossyWindow.
+Requiring two errors among six frames gives \LossyTolerant. On \OnlineHours\,h of recorded traffic, the tolerant
+per-frame rules raise \OnlineFrame{}~alarms, which bounds the rate only below \OnlineBound{} per hour
+(95\,\%); the 100\ms{} window raises \OnlineWindow. For automatic full braking this bound is still far too
+weak.
+
+\begin{table}[t]
+\caption{Graded Braking: Collisions Under Attack (50 and 60\kmh, Five Attacks) and Effect of False Alarms at
+50\kmh{} for Benign Frame Loss}
+\label{tab:graded}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{0.1\,\% loss} & \multicolumn{2}{c}{1\,\% loss} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Policy & Coll. & \%\,time & $\Delta v$ & \%\,time & $\Delta v$ \\
+\midrule
+\RowsGraded
+\bottomrule
+\end{tabular}\\[2pt]
+\parbox{\columnwidth}{\scriptsize \%\,time: share of time under false braking. $\Delta v$: largest speed loss per
+30\,s run in km/h, mean over 10 runs.}
+\end{table}
+\textbf{Graded braking.} Can a softer reaction reduce this cost? Table~\ref{tab:graded} compares four policies. A
+message or identifier is \emph{suspected} after one error or 1.5 silent periods, \emph{confirmed} after two of six errors
+or 2.5 periods, and \emph{persistent} after four of six errors or 4.5 periods; light braking is 2\mss, full braking
+6\mss, released 0.5\,s after the last trigger. The answer is mostly negative. Braking lightly on suspicion adds no
+collision, but it prevents none either, and at 0.1\,\% loss it slows the vehicle by \GradedLightDropLow\kmh{} where waiting for
+confirmation costs nothing. Delaying full braking until the fault persists reduces the speed loss at 1\,\% frame loss
+from \GradedFullDropHigh{} to \GradedLateDropHigh\kmh, but causes \GradedLateColl{} collisions in \GradedRuns{} attacked
+runs. With these thresholds, requiring confirmation before braking fully is the best of the four policies; the
+deadline leaves no room for a slow escalation.
+
+\subsection{Check on Real-Vehicle Traffic}
+\label{sec:road}
+\begin{table}[t]
+\caption{Timing Rules on the ROAD Dataset}
+\label{tab:road}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & Unknown ID & Binning & Missing, $g{=}2.5$ \\
+\midrule
+False-alarm episodes per hour & \RoadUnknown & \RoadBinningRate & \RoadGapRate \\
+Fuzzing detected & \RoadFuzzUnknown & \RoadFuzzBinning & \RoadFuzzGap \\
+Fabrication detected & \RoadFabUnknown & \RoadFabBinning & \RoadFabGap \\
+Masquerade detected & \RoadMasqUnknown & \RoadMasqBinning & \RoadMasqGap \\
+\bottomrule
+\end{tabular}
+\end{table}
+ROAD contains traffic of a real vehicle with physically verified attacks~\cite{verma2024}. Neither its message matrix nor
+its counters are published, so only rules based on identifiers and timing can be applied, and no deadline can be
+evaluated. We learn identifiers and mean periods from one ambient capture and test on the other \RoadCaptures{}
+(\RoadHours\,h) and on 29 attack captures. Of \RoadIds{} identifiers, \RoadMonitored{} have a period of at most 100\ms{} and
+are regular enough to be monitored for silence.
+
+Table~\ref{tab:road} shows a mixed picture. Unknown identifiers are a reliable sign. Binning detects every
+fabrication attack, in \RoadFabMedian\ms{} (median) and at most \RoadFabMax\ms, but no masquerade; in those captures the
+genuine frames were removed, so the timing looks regular. It is not free of false alarms either. The missing-frame rule, which never fires falsely on our recorded traffic, does so \RoadGapRate{} times per
+hour here. The alarms are clustered: \RoadGapClean{} of \RoadCaptures{} captures have none, while in others many identifiers
+pause together, sometimes the entire bus for more than 50\ms. The data do not tell whether the units stopped sending or the
+recorder lost frames. Raising the threshold to 4.5 periods does not help (\RoadGapLongRate{} per hour), as the pauses are much
+longer than a period. Silence alone therefore does not justify full braking on this vehicle; a rule would have to
+distinguish a pause of the whole bus from the silence of one sender, or combine silence with a hazard seen before it.

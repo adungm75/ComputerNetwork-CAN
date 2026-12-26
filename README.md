@@ -111,11 +111,11 @@ make demo-carla              # cần CARLA 0.9.16 server đang chạy (lấy s�
 Nếu chưa chạy phần online, bảng tiêu chí và các hình vẫn được sinh từ dữ liệu SimPy (các dòng/series
 online bị bỏ qua). Bảng gateway (`report/tables/gateway_latency.csv`) đã được commit sẵn.
 
-**Vòng kín AEB dưới tấn công (N1–N4) và demo CARLA:**
+**Vòng kín AEB dưới tấn công (N1–N5) và demo CARLA:**
 
 ```bash
 make experiments-loop        # khoảng 1 giờ trên 6 nhân; sinh docs/results_closed_loop.md và hình 10-13
-# tùy chọn, trước lệnh trên: 10 phút lưu lượng bình thường trên vcan0 để đếm báo động giả
+# tùy chọn, trước lệnh trên: 10 phút và 1 giờ lưu lượng bình thường trên vcan0 để đếm báo động giả
 uv run python scripts/launch_stack.py --duration 600 --no-stop-on-goal --no-gateway --out results/online_exp/normal_600s
 uv run python scripts/measure_exec.py --duration 3600 --out results/online_exp/normal_3600s  # 1 giờ, kèm thời gian xử lý
 scripts/start_carla.sh       # terminal riêng
@@ -131,7 +131,7 @@ làm trễ AEB.
 ## Kết quả chính
 
 Số liệu đầy đủ: [`docs/results.md`](docs/results.md) (thiết kế mạng, E0–E9) và
-[`docs/results_closed_loop.md`](docs/results_closed_loop.md) (vòng kín AEB, N1–N4), đều sinh tự động.
+[`docs/results_closed_loop.md`](docs/results_closed_loop.md) (vòng kín AEB, N1–N5), đều sinh tự động.
 
 **Thiết kế mạng và bộ phát hiện:**
 
@@ -147,11 +147,15 @@ Số liệu đầy đủ: [`docs/results.md`](docs/results.md) (thiết kế m�
 **Vòng kín AEB dưới tấn công** (30 seed mỗi điểm):
 
 - Không có phát hiện, 5/6 kiểu tấn công gây va chạm 30/30 lần từ 20 km/h trở lên.
-- Thời hạn phát hiện khi AEB bị chặn, trường hợp xấu nhất: **306 ms ở 50 km/h, 89 ms ở 60 km/h**.
-- Ở 60 km/h, bộ phát hiện cửa sổ 100 ms để xảy ra va chạm ở 3/30 lần (AEB bị chặn) và 9/30 lần (Perception
+- Thời hạn phát hiện khi AEB bị chặn, trường hợp xấu nhất: **296 ms ở 50 km/h, 85 ms ở 60 km/h**
+  (dùng thời gian xử lý ECU đo thật trong 1 giờ).
+- Ở 60 km/h, bộ phát hiện cửa sổ 100 ms để xảy ra va chạm ở 4/30 lần (AEB bị chặn) và 11/30 lần (Perception
   im lặng); kiểm từng frame thì 0/30.
 - Rút chu kỳ ObjectList từ 50 xuống 20 ms nới thời hạn, với giá là tải bus tăng từ 17.6 lên 24.9 %; đổi
   bitrate hay gán ID gần như không đổi thời hạn.
+- Phanh theo cấp không tốt hơn "xác nhận rồi mới phanh mạnh": phanh nhẹ khi nghi ngờ không giảm thêm va chạm mà làm
+  xe chậm đi vô ích, còn chờ lỗi kéo dài mới phanh mạnh thì va chạm 62/300 lần.
+- Trên dữ liệu xe thật (ROAD, 2.63 giờ), luật thiếu frame báo động giả 52 đợt mỗi giờ: chưa thể cho xe tự phanh gấp.
 - Mạo danh hoàn hảo lệnh AEB (đúng ID, chu kỳ, counter, CRC) không bị phương pháp nào ở đây phát hiện.
 
 ![Demo CARLA: flood không phát hiện (trên) và có phát hiện (dưới)](report/figures/fig14_carla_demo.png)
@@ -196,10 +200,11 @@ NetworkProgramming-CAN/
 |---|---|
 | [`docs/architecture.md`](docs/architecture.md) | Định nghĩa mạng, E2E, lý thuyết thời gian, mô hình SimPy, tầng online, CARLA |
 | [`docs/gateway_protocol.md`](docs/gateway_protocol.md) | Giao thức CAV1, batching, phương pháp đo độ trễ |
-| [`docs/experiments.md`](docs/experiments.md) | Thí nghiệm E0–E9 và N1–N4, tiêu chí, bộ phát hiện, giới hạn của phép đo |
+| [`docs/experiments.md`](docs/experiments.md) | Thí nghiệm E0–E9, N1–N5 và dữ liệu xe thật ROAD, tiêu chí, bộ phát hiện, giới hạn của phép đo |
 | [`docs/results.md`](docs/results.md) | Kết quả E0–E9: hình, nhận xét và kết luận từng tiêu chí (sinh tự động) |
-| [`docs/results_closed_loop.md`](docs/results_closed_loop.md) | Kết quả vòng kín N1–N4 (sinh tự động) |
+| [`docs/results_closed_loop.md`](docs/results_closed_loop.md) | Kết quả vòng kín N1–N5 (sinh tự động) |
 | [`docs/related_work.md`](docs/related_work.md) | Khảo sát tài liệu 2020–2026 |
+| [`report/paper/`](report/paper/) | Bài báo tiếng Anh (LaTeX, IEEE hai cột): tải cả thư mục lên Overleaf; `make paper` sinh lại hình và số |
 | [`report/draft/`](report/draft/) | Bản nháp bài báo: giới thiệu, thiết kế, phương pháp, kết quả, thảo luận |
 
 ## Giấy phép
