@@ -221,7 +221,7 @@ xử lý của bộ phát hiện. Online không gọi chức năng này.
   cuối của một ID (chọn: mất một frame đơn lẻ không gây báo động).
 - `binning`: Blevins và cộng sự (AutoSec 2021), α = 3.5; 6 frame cuối hiểu là 6 mốc thời gian (5 khoảng).
 - Báo động giả đếm trên ba nguồn không có tấn công: SimPy, SimPy mất ngẫu nhiên 0.1 % frame, và log vcan0 (đoạn
-  trước anomaly của các run E8 cộng `results/online_exp/normal_600s`, 10 phút, tạo bằng lệnh trong README). Báo
+  trước anomaly của các run E8 cộng `results/online_exp/normal_600s`, 10 phút, và `normal_3600s`, 1 giờ; cách tạo ở README). Báo
   động cách nhau dưới 1 s tính là một đợt.
 
 ### Demo CARLA

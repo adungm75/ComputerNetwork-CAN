@@ -117,6 +117,7 @@ online bị bỏ qua). Bảng gateway (`report/tables/gateway_latency.csv`) đã
 make experiments-loop        # khoảng 1 giờ trên 6 nhân; sinh docs/results_closed_loop.md và hình 10-13
 # tùy chọn, trước lệnh trên: 10 phút lưu lượng bình thường trên vcan0 để đếm báo động giả
 uv run python scripts/launch_stack.py --duration 600 --no-stop-on-goal --no-gateway --out results/online_exp/normal_600s
+uv run python scripts/measure_exec.py --duration 3600 --out results/online_exp/normal_3600s  # 1 giờ, kèm thời gian xử lý
 scripts/start_carla.sh       # terminal riêng
 make demo-attack             # 3 màn: bình thường / flood không phát hiện / flood có phát hiện
 ```

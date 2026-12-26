@@ -256,7 +256,7 @@ def false_job(args) -> list[dict]:
 
 def online_false_rows(cfg: dict) -> list[dict]:
     """vcan0 logs of the online tier (real scheduling jitter): trained on E0, false alarms
-    counted before the anomaly of each E8 run and in a 10 min run without anomaly."""
+    counted before the anomaly of each E8 run and in runs of 10 min and 1 h without anomaly."""
     root = Path(cfg["online_root"])
     if not (root / "E0" / "can.log").exists():
         return []
@@ -267,8 +267,9 @@ def online_false_rows(cfg: dict) -> list[dict]:
         (run / "can.log", json.loads((run / "anomalies.json").read_text())[0]["start_ns"])
         for run in sorted(root.glob("E8_*"))
     ]
-    if (root / "normal_600s" / "can.log").exists():  # 10 min of normal traffic
-        logs.append((root / "normal_600s" / "can.log", None))
+    for name in ("normal_600s", "normal_3600s"):  # normal traffic only
+        if (root / name / "can.log").exists():
+            logs.append((root / name / "can.log", None))
     rows = []
     for i, (log, t1) in enumerate(logs):
         recs = load_records(log)
