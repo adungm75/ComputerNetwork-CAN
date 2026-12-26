@@ -5,7 +5,12 @@ Mạng CAN 10 nút cho xe tự hành mô phỏng: mỗi ECU là một tiến tr�
 (WCRT), mô phỏng bus bằng SimPy để thử nghiệm bitrate/tải/lỗi, có gateway CAN↔UDP bằng raw
 socket và bộ phát hiện bất thường dựa trên ngưỡng/thống kê.
 
-Đồ án môn Lập trình mạng.
+Câu hỏi nghiên cứu chính: khi bus CAN bị tấn công, **phải phát hiện trong bao lâu** để phanh khẩn cấp
+(AEB) vẫn tránh được va chạm, và mạng phải thiết kế thế nào để kịp? Câu trả lời được kiểm chứng bằng mô
+phỏng vòng kín (bus có phân xử nối với xe) và minh họa trên CARLA.
+
+Đồ án môn Lập trình mạng, viết theo hướng bài báo nghiên cứu
+([bản nháp](report/draft/00_tom_tat_gioi_thieu.md)).
 
 ## Kiến trúc
 
@@ -57,6 +62,9 @@ Mọi kênh UDP chỉ dùng `127.0.0.1`, không mở cổng ra ngoài.
   frame (batching).
 - Bộ phát hiện bất thường theo cửa sổ 100 ms cho 4 loại tấn công/lỗi: flood, silent, spoof,
   unknown_id.
+- Mô phỏng vòng kín AEB dưới 6 kiểu tấn công, dùng chính mã ECU online trên mô hình bus SimPy; so sánh
+  bộ phát hiện cửa sổ 10–200 ms, kiểm từng frame và Binning (Blevins và cộng sự 2021).
+- Demo CARLA ba màn: không tấn công, bị tấn công, bị tấn công có phát hiện.
 
 ## Yêu cầu hệ thống
 
@@ -66,7 +74,7 @@ Mọi kênh UDP chỉ dùng `127.0.0.1`, không mở cổng ra ngoài.
 | Python 3.10 | Ghim trong `.python-version` |
 | [uv](https://docs.astral.sh/uv/) | Quản lý môi trường và thư viện |
 | `can-utils` | `candump`, `cangen`, `canbusload` (chỉ cần cho phần online) |
-| CARLA 0.9.16 server | Tùy chọn, chỉ cần cho `make demo-carla` |
+| CARLA 0.9.16 server | Tùy chọn, chỉ cần cho `make demo-carla` và `make demo-attack` |
 
 Phần SimPy và toàn bộ test chạy được mà không cần `vcan0` hay CARLA.
 
@@ -106,20 +114,25 @@ online bị bỏ qua). Bảng gateway (`report/tables/gateway_latency.csv`) đã
 **Vòng kín AEB dưới tấn công (N1–N4) và demo CARLA:**
 
 ```bash
-make experiments-loop        # khoảng 65 phút trên 6 nhân; sinh docs/results_closed_loop.md và hình 10-13
+make experiments-loop        # khoảng 1 giờ trên 6 nhân; sinh docs/results_closed_loop.md và hình 10-13
 # tùy chọn, trước lệnh trên: 10 phút lưu lượng bình thường trên vcan0 để đếm báo động giả
 uv run python scripts/launch_stack.py --duration 600 --no-stop-on-goal --no-gateway --out results/online_exp/normal_600s
 scripts/start_carla.sh       # terminal riêng
 make demo-attack             # 3 màn: bình thường / flood không phát hiện / flood có phát hiện
 ```
 
+`make demo-attack` không cần `vcan0`: bus là mô hình SimPy, vì `vcan0` không phân xử nên flood ở đó không
+làm trễ AEB.
+
 **Các lệnh Make khác:** `lint`, `dbc` (sinh lại file DBC), `theory` (bảng WCRT lý thuyết),
 `sim-baseline`, `budget` (budget thời gian chuỗi AEB), `clean-results`.
 
 ## Kết quả chính
 
-Toàn bộ số liệu, hình và kết luận theo từng tiêu chí nằm ở [`docs/results.md`](docs/results.md)
-(sinh tự động). Một số kết quả nổi bật:
+Số liệu đầy đủ: [`docs/results.md`](docs/results.md) (thiết kế mạng, E0–E9) và
+[`docs/results_closed_loop.md`](docs/results_closed_loop.md) (vòng kín AEB, N1–N4), đều sinh tự động.
+
+**Thiết kế mạng và bộ phát hiện:**
 
 - Kiểm chứng mô hình: tải bus lý thuyết 17.58 % ở 500 kbit/s, đo trên `vcan0` 17.56 %; cả 18/18 ID
   định kỳ có thời gian đáp ứng mô phỏng không vượt WCRT.
@@ -130,10 +143,15 @@ Toàn bộ số liệu, hình và kết luận theo từng tiêu chí nằm ở 
   100 % với flood/silent/spoof và 99.01 % với unknown_id.
 - Gateway với batch 1: độ trễ p50 0.26 ms, p99 0.81 ms; không mất gói UDP ở cả 6 cấu hình.
 
-- **Thời hạn phát hiện tấn công cho AEB** (vòng kín, [`docs/results_closed_loop.md`](docs/results_closed_loop.md)):
-  xấu nhất 306 ms ở 50 km/h, 89 ms ở 60 km/h. Ở 60 km/h, bộ phát hiện cửa sổ 100 ms để xảy ra va chạm ở
-  3/30 đến 9/30 lần khi AEB bị chặn hoặc Perception im lặng; kiểm từng frame thì 0/30. Rút chu kỳ ObjectList từ
-  50 xuống 20 ms nới thời hạn; đổi bitrate hay ID thì không.
+**Vòng kín AEB dưới tấn công** (30 seed mỗi điểm):
+
+- Không có phát hiện, 5/6 kiểu tấn công gây va chạm 30/30 lần từ 20 km/h trở lên.
+- Thời hạn phát hiện khi AEB bị chặn, trường hợp xấu nhất: **306 ms ở 50 km/h, 89 ms ở 60 km/h**.
+- Ở 60 km/h, bộ phát hiện cửa sổ 100 ms để xảy ra va chạm ở 3/30 lần (AEB bị chặn) và 9/30 lần (Perception
+  im lặng); kiểm từng frame thì 0/30.
+- Rút chu kỳ ObjectList từ 50 xuống 20 ms nới thời hạn, với giá là tải bus tăng từ 17.6 lên 24.9 %; đổi
+  bitrate hay gán ID gần như không đổi thời hạn.
+- Mạo danh hoàn hảo lệnh AEB (đúng ID, chu kỳ, counter, CRC) không bị phương pháp nào ở đây phát hiện.
 
 ![Demo CARLA: flood không phát hiện (trên) và có phát hiện (dưới)](report/figures/fig14_carla_demo.png)
 
@@ -152,23 +170,23 @@ NetworkProgramming-CAN/
 │   ├── dbc/            # canav.dbc (sinh tự động, không sửa tay)
 │   ├── experiments/    # cấu hình thí nghiệm E0-E8, N1-N4, budget AEB
 │   ├── online/         # tham số ECU, gateway
-│   └── scenarios/      # kịch bản sim2d, CARLA Town02
+│   └── scenarios/      # kịch bản sim2d, CARLA Town02, demo tấn công
 ├── src/canav/
 │   ├── netdef/         # đọc và kiểm tra matrix.yaml, sinh DBC
 │   ├── e2e/            # CRC8 + alive counter
 │   ├── timing/         # tính bit frame, tải bus, WCRT, budget AEB
 │   ├── busmodel/       # mô hình bus CAN bằng SimPy
-│   ├── experiments/    # chạy thí nghiệm, quét tham số, tạo anomaly
+│   ├── experiments/    # chạy thí nghiệm, quét tham số, tạo anomaly, vòng kín AEB
 │   ├── ecu/            # 9 ECU online
 │   ├── vehicle/        # sim2d, CARLA bridge, route
 │   ├── sidechannel/    # kênh UDP giữa xe mô phỏng và ECU
 │   ├── gateway/        # gateway CAN↔UDP (raw socket), giao thức CAV1
 │   ├── monitor/        # bên nhận uplink của gateway
 │   └── analysis/       # metric, đặc trưng, bộ phát hiện, tiêu chí, hình
-├── scripts/            # tạo vcan, chạy stack, thí nghiệm online, đo gateway
+├── scripts/            # tạo vcan, chạy stack, thí nghiệm online, đo gateway, CARLA, demo tấn công
 ├── tests/
 ├── docs/               # tài liệu kỹ thuật
-└── report/             # hình, bảng CSV, bản nháp báo cáo
+└── report/             # hình, bảng CSV, bản nháp bài báo
 ```
 
 ## Tài liệu
@@ -177,8 +195,8 @@ NetworkProgramming-CAN/
 |---|---|
 | [`docs/architecture.md`](docs/architecture.md) | Định nghĩa mạng, E2E, lý thuyết thời gian, mô hình SimPy, tầng online, CARLA |
 | [`docs/gateway_protocol.md`](docs/gateway_protocol.md) | Giao thức CAV1, batching, phương pháp đo độ trễ |
-| [`docs/experiments.md`](docs/experiments.md) | Thí nghiệm, tiêu chí, bộ phát hiện, giới hạn của phép đo |
-| [`docs/results.md`](docs/results.md) | Hình, nhận xét và kết luận từng tiêu chí (sinh tự động) |
+| [`docs/experiments.md`](docs/experiments.md) | Thí nghiệm E0–E9 và N1–N4, tiêu chí, bộ phát hiện, giới hạn của phép đo |
+| [`docs/results.md`](docs/results.md) | Kết quả E0–E9: hình, nhận xét và kết luận từng tiêu chí (sinh tự động) |
 | [`docs/results_closed_loop.md`](docs/results_closed_loop.md) | Kết quả vòng kín N1–N4 (sinh tự động) |
 | [`docs/related_work.md`](docs/related_work.md) | Khảo sát tài liệu 2020–2026 |
 | [`report/draft/`](report/draft/) | Bản nháp bài báo: giới thiệu, thiết kế, phương pháp, kết quả, thảo luận |

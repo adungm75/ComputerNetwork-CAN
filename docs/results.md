@@ -32,9 +32,9 @@ giới hạn: `docs/experiments.md`.
 - Với `naive` (AEB ở 0x600), WCRT của AEB_BrakeRequest tăng từ 5.43 ms (30 %) lên 10.02 ms (90 %), vượt D = 10.00 ms; R_max mô phỏng ở 90 % là 6.73 ms.
 - Với `safety_first` (0x010) WCRT giữ ở 0.46 ms ở mọi mức tải: chỉ còn phụ thuộc blocking của frame dài nhất.
 
-## Hình 5. Một bus vs hai bus qua gateway (E5, P1)
+## Hình 5. Một bus vs hai bus qua gateway (E5)
 
-![Một bus vs hai bus qua gateway (E5, P1)](../report/figures/fig5_two_bus.png)
+![Một bus vs hai bus qua gateway (E5)](../report/figures/fig5_two_bus.png)
 
 - AEB ở bus chassis: e2e chuỗi AEB lớn nhất 50.20 ms ở mọi độ trễ gateway, thấp hơn 1 bus (50.46 ms) vì bus chassis ít tải hơn.
 - AEB ở bus ADAS: AEB_BrakeRequest phải qua gateway, e2e tăng theo độ trễ gateway tới 51.65 ms ở 1 ms; vẫn dưới giới hạn 88.89 ms.
@@ -61,9 +61,9 @@ giới hạn: `docs/experiments.md`.
 - online k=2: FPR 0.268 %, TPR 99.82 %; online k=3: FPR 0.000 %, TPR 99.82 %; online k=4: FPR 0.000 %, TPR 99.64 %; online k=5: FPR 0.000 %, TPR 99.64 %; sim k=2: FPR 0.098 %, TPR 100.00 %; sim k=3: FPR 0.098 %, TPR 100.00 %; sim k=4: FPR 0.098 %, TPR 99.88 %; sim k=5: FPR 0.098 %, TPR 99.88 %.
 - SimPy: FPR không đổi theo k; FPR trên các run không có anomaly là 0.000 % (báo động sai còn lại nằm ở các cửa sổ bình thường của run E8, xem `docs/experiments.md`).
 
-## Hình 9. Độ trễ gateway theo batching (Phase 5)
+## Hình 9. Độ trễ gateway theo batching
 
-![Độ trễ gateway theo batching (Phase 5)](../report/figures/fig9_gateway_latency.png)
+![Độ trễ gateway theo batching](../report/figures/fig9_gateway_latency.png)
 
 - Batch 1: p50 0.26 ms, p99 0.81 ms; batch 32 với timeout 5 ms: p50 3.70 ms, p99 6.39 ms nhưng 5.8 frame/datagram thay vì 1.
 - Mất gói UDP: 0 ở cả 6 cấu hình.
@@ -92,12 +92,12 @@ giới hạn: `docs/experiments.md`.
 | 4 | E7 online drop 5 % Control | drop runs detected as counter gaps at actuators | 440 detected / 440 drop runs | all | pass |
 | 4 | E7 online silent Control | SteeringActuator enters safe state after the watchdog | 32.8 ms after the last command | > 30 ms (3 cycles of 10 ms) | pass |
 | 4 | E7 online silent Control | ThrottleBrakeActuator enters safe state after the watchdog | 30.4 ms after the last command | > 30 ms (3 cycles of 10 ms) | pass |
-| 6 | Phase 5 gateway | batch 1, flush 1.0 ms | p50 261 us, p99 808 us, UDP lost 0 | none | n/a |
-| 6 | Phase 5 gateway | batch 1, flush 5.0 ms | p50 291 us, p99 985 us, UDP lost 0 | none | n/a |
-| 6 | Phase 5 gateway | batch 8, flush 1.0 ms | p50 1445 us, p99 2248 us, UDP lost 0 | none | n/a |
-| 6 | Phase 5 gateway | batch 8, flush 5.0 ms | p50 2967 us, p99 6426 us, UDP lost 0 | none | n/a |
-| 6 | Phase 5 gateway | batch 32, flush 1.0 ms | p50 1419 us, p99 2205 us, UDP lost 0 | none | n/a |
-| 6 | Phase 5 gateway | batch 32, flush 5.0 ms | p50 3704 us, p99 6390 us, UDP lost 0 | none | n/a |
+| 6 | gateway | batch 1, flush 1.0 ms | p50 261 us, p99 808 us, UDP lost 0 | none | n/a |
+| 6 | gateway | batch 1, flush 5.0 ms | p50 291 us, p99 985 us, UDP lost 0 | none | n/a |
+| 6 | gateway | batch 8, flush 1.0 ms | p50 1445 us, p99 2248 us, UDP lost 0 | none | n/a |
+| 6 | gateway | batch 8, flush 5.0 ms | p50 2967 us, p99 6426 us, UDP lost 0 | none | n/a |
+| 6 | gateway | batch 32, flush 1.0 ms | p50 1419 us, p99 2205 us, UDP lost 0 | none | n/a |
+| 6 | gateway | batch 32, flush 5.0 ms | p50 3704 us, p99 6390 us, UDP lost 0 | none | n/a |
 | 4 | E8/E9 online | spoofed Steer_Cmd windows with E2E counter errors (R5) | 1.000 of 101 windows | 1.0 (every window) | pass |
 | 7 | E8/E9 online | TPR flood (k = 3) | 1.0000 (101 windows), delay mean 0.061 s / max 0.061 s, missed 0/1 | none | n/a |
 | 7 | E8/E9 online | TPR silent (k = 3) | 1.0000 (247 windows), delay mean 0.054 s / max 0.054 s, missed 0/1 | none | n/a |
@@ -112,6 +112,6 @@ giới hạn: `docs/experiments.md`.
 | 7 | E8/E9 sim | TPR unknown_id (k = 3) | 1.0000 (200 windows), delay mean 0.100 s / max 0.100 s, missed 0/2 | none | n/a |
 | 7 | E8/E9 sim | global FPR (k = 3) | 0.00098 (5100 normal windows) | none | n/a |
 | 7 | E8/E9 sim | ROC over k (FPR, TPR) | k=2: (0.00098, 1.0000); k=3: (0.00098, 1.0000); k=4: (0.00098, 0.9988); k=5: (0.00098, 0.9988) | none | n/a |
-| 5 | E7 online (P1) | maximum avoidance speed vs drop/delay at Control/AEB | not run | - | n/a (P1, not run in Phase 6) |
+| 5 | E7 online | maximum avoidance speed vs drop/delay at Control/AEB | not run | - | n/a (not run) |
 
-Nguồn của mỗi ngưỡng nằm ở cột `threshold_source` của bảng CSV. `n/a`: tiêu chí không có ngưỡng (gateway, bộ phát hiện) hoặc chưa chạy (P1).
+Nguồn của mỗi ngưỡng nằm ở cột `threshold_source` của bảng CSV. `n/a`: tiêu chí không có ngưỡng (gateway, bộ phát hiện) hoặc chưa chạy.

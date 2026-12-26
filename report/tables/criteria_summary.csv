@@ -19,12 +19,12 @@ criterion,experiment,item,measured,threshold,threshold_source,verdict
 4,E7 online drop 5 % Control,drop runs detected as counter gaps at actuators,440 detected / 440 drop runs,all,project spec,pass
 4,E7 online silent Control,SteeringActuator enters safe state after the watchdog,32.8 ms after the last command,> 30 ms (3 cycles of 10 ms),safe state after > 3 missed cycles (watchdog_cycles = 3),pass
 4,E7 online silent Control,ThrottleBrakeActuator enters safe state after the watchdog,30.4 ms after the last command,> 30 ms (3 cycles of 10 ms),safe state after > 3 missed cycles (watchdog_cycles = 3),pass
-6,Phase 5 gateway,"batch 1, flush 1.0 ms","p50 261 us, p99 808 us, UDP lost 0",none,no threshold,n/a
-6,Phase 5 gateway,"batch 1, flush 5.0 ms","p50 291 us, p99 985 us, UDP lost 0",none,no threshold,n/a
-6,Phase 5 gateway,"batch 8, flush 1.0 ms","p50 1445 us, p99 2248 us, UDP lost 0",none,no threshold,n/a
-6,Phase 5 gateway,"batch 8, flush 5.0 ms","p50 2967 us, p99 6426 us, UDP lost 0",none,no threshold,n/a
-6,Phase 5 gateway,"batch 32, flush 1.0 ms","p50 1419 us, p99 2205 us, UDP lost 0",none,no threshold,n/a
-6,Phase 5 gateway,"batch 32, flush 5.0 ms","p50 3704 us, p99 6390 us, UDP lost 0",none,no threshold,n/a
+6,gateway,"batch 1, flush 1.0 ms","p50 261 us, p99 808 us, UDP lost 0",none,no threshold,n/a
+6,gateway,"batch 1, flush 5.0 ms","p50 291 us, p99 985 us, UDP lost 0",none,no threshold,n/a
+6,gateway,"batch 8, flush 1.0 ms","p50 1445 us, p99 2248 us, UDP lost 0",none,no threshold,n/a
+6,gateway,"batch 8, flush 5.0 ms","p50 2967 us, p99 6426 us, UDP lost 0",none,no threshold,n/a
+6,gateway,"batch 32, flush 1.0 ms","p50 1419 us, p99 2205 us, UDP lost 0",none,no threshold,n/a
+6,gateway,"batch 32, flush 5.0 ms","p50 3704 us, p99 6390 us, UDP lost 0",none,no threshold,n/a
 4,E8/E9 online,spoofed Steer_Cmd windows with E2E counter errors (R5),1.000 of 101 windows,1.0 (every window),every injected fault detected,pass
 7,E8/E9 online,TPR flood (k = 3),"1.0000 (101 windows), delay mean 0.061 s / max 0.061 s, missed 0/1",none,no threshold,n/a
 7,E8/E9 online,TPR silent (k = 3),"1.0000 (247 windows), delay mean 0.054 s / max 0.054 s, missed 0/1",none,no threshold,n/a
@@ -39,4 +39,4 @@ criterion,experiment,item,measured,threshold,threshold_source,verdict
 7,E8/E9 sim,TPR unknown_id (k = 3),"1.0000 (200 windows), delay mean 0.100 s / max 0.100 s, missed 0/2",none,no threshold,n/a
 7,E8/E9 sim,global FPR (k = 3),0.00098 (5100 normal windows),none,no threshold,n/a
 7,E8/E9 sim,"ROC over k (FPR, TPR)","k=2: (0.00098, 1.0000); k=3: (0.00098, 1.0000); k=4: (0.00098, 0.9988); k=5: (0.00098, 0.9988)",none,no threshold,n/a
-5,E7 online (P1),maximum avoidance speed vs drop/delay at Control/AEB,not run,-,project spec,"n/a (P1, not run in Phase 6)"
+5,E7 online,maximum avoidance speed vs drop/delay at Control/AEB,not run,-,project spec,n/a (not run)

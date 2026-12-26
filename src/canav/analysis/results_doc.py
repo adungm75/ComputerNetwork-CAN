@@ -122,7 +122,7 @@ def build(results: Path, tables: Path) -> str:
     fig(
         5,
         "fig5_two_bus",
-        "Một bus vs hai bus qua gateway (E5, P1)",
+        "Một bus vs hai bus qua gateway (E5)",
         [
             f"- AEB ở bus chassis: e2e chuỗi AEB lớn nhất {float(f5['chassis']['0.001']):.2f} ms ở mọi độ "
             f"trễ gateway, thấp hơn 1 bus ({_ms(f5['one_bus'])}) vì bus chassis ít tải hơn.",
@@ -197,7 +197,7 @@ def build(results: Path, tables: Path) -> str:
     fig(
         9,
         "fig9_gateway_latency",
-        "Độ trễ gateway theo batching (Phase 5)",
+        "Độ trễ gateway theo batching",
         [
             f"- Batch 1: p50 {b1.lat_p50_us / 1e3:.2f} ms, p99 {b1.lat_p99_us / 1e3:.2f} ms; batch 32 với "
             f"timeout 5 ms: p50 {b32.lat_p50_us / 1e3:.2f} ms, p99 {b32.lat_p99_us / 1e3:.2f} ms nhưng "
@@ -225,7 +225,7 @@ def build(results: Path, tables: Path) -> str:
     out += [
         "",
         "Nguồn của mỗi ngưỡng nằm ở cột `threshold_source` của bảng CSV. `n/a`: tiêu chí không có "
-        "ngưỡng (gateway, bộ phát hiện) hoặc chưa chạy (P1).",
+        "ngưỡng (gateway, bộ phát hiện) hoặc chưa chạy.",
         "",
     ]
     return "\n".join(out)

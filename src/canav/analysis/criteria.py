@@ -325,7 +325,7 @@ def build(
         for r in gw.itertuples():
             add(
                 6,
-                "Phase 5 gateway",
+                "gateway",
                 f"batch {r.batch_frames}, flush {r.flush_ms} ms",
                 f"p50 {r.lat_p50_us:.0f} us, p99 {r.lat_p99_us:.0f} us, UDP lost {r.udp_lost}",
                 "none",
@@ -336,12 +336,12 @@ def build(
         rows += detector_rows(read_table(detector_csv))
     add(
         5,
-        "E7 online (P1)",
+        "E7 online",
         "maximum avoidance speed vs drop/delay at Control/AEB",
         "not run",
         "-",
         "project spec",
-        "n/a (P1, not run in Phase 6)",
+        "n/a (not run)",
     )
     return rows, v
 

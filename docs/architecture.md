@@ -1,6 +1,6 @@
 # Kiến trúc mạng CAN
 
-## Định nghĩa mạng (Phase 1)
+## Định nghĩa mạng
 
 - Nguồn chân lý: `config/network/matrix.yaml` (node, bus, message, signal, T/D/J, E2E).
   `config/dbc/canav.dbc` được sinh bằng `make dbc` (cantools `as_dbc_string()`); test
@@ -26,7 +26,7 @@
 
 ### Lựa chọn bổ sung
 
-- `lane_heading_err`: s12, scale 0.001 rad (spec không cho scale).
+- `lane_heading_err`: s12, scale 0.001 rad (chọn).
 - `ObjectList.cls`: 0 unknown, 1 car, 2 pedestrian, 3 cyclist, 4 static obstacle.
 - `TrafficLight_Lane.tl_state`: 0 none/unknown, 1 red, 2 yellow, 3 green.
 - `TargetPath`: tên điểm `p1_x`, `p1_y`, … (DBC không cho dấu chấm).
@@ -43,13 +43,13 @@
 ## Lý thuyết thời gian (`canav.timing`)
 
 - `frame_bits(dlc, stuffing)`: `worst`, `none`; `frame_bits_actual(id, data)` dựng chuỗi bit
-  SOF…CRC (CRC-15 0x4599) và đếm bit stuff thực tế. CAN FD (P2) chưa làm.
+  SOF…CRC (CRC-15 0x4599) và đếm bit stuff thực tế. CAN FD chưa làm.
 - `davis_wcrt`: phân tích thời gian đáp ứng như dùng trong CANASTA (IEEE TVT 2023), công thức gốc của
   Davis et al. (2007), tính bằng số hữu tỉ chính xác (`Fraction`). Message sự kiện
   (diag) chỉ tính vào blocking `B_m`, không có dòng WCRT riêng.
 - `make theory` → `report/tables/theory_baseline.csv` (C, T, D, J, R theo giây).
 
-## Mô hình bus SimPy (`canav.busmodel`, Phase 2)
+## Mô hình bus SimPy (`canav.busmodel`)
 
 - Thời gian mô phỏng = **int ns** (`env.now`); thời lượng bit làm tròn tới ns (chính xác với
   125k/250k/500k/1M).
@@ -69,17 +69,17 @@
   các input đã nhận (None nếu chưa nhận gì). Nguồn (cảm biến) có `origin_ts = t_release`.
 - Offset: `zero` hoặc `random` (một pha ngẫu nhiên mỗi node trong `[0, chu kỳ dài nhất)`, lấy modulo
   từng chu kỳ). Payload = 0 + counter/CRC E2E (counter = instance mod 16).
-- CAN FD (P2) chưa làm: `Bus(fd=True)` báo `NotImplementedError`.
+- CAN FD chưa làm: `Bus(fd=True)` báo `NotImplementedError`.
 - Output mỗi run: `can.log` (`candump -L`, chỉ frame `ok`, interface = tên bus), `frames.jsonl`
   (sidecar + `dlc`), `errors.jsonl` (mỗi lần truyền lỗi), `metrics.json`, `config.yaml`
   (cấu hình đã resolve + seed + git hash). `run_id = seed<N>-<hash cấu hình>`.
 
-## Tầng online (Phase 3)
+## Tầng online
 
 ### Tiến trình và kênh
 - 9 ECU (`canav.ecu.nodes`) + bridge (`canav.vehicle.bridge`) + `candump -L` = 11 process trên
-  `vcan0` (`make demo-2d`). Node Gateway của matrix sẽ là gateway raw-socket ở Phase 5, nên
-  chưa có ECU python-can cho nó.
+  `vcan0` (`make demo-2d`). Node thứ 10 của matrix (Gateway) là tiến trình raw socket riêng, không phải ECU
+  python-can (xem "Gateway và monitor").
 - `--iface virtual`: mọi thứ chạy bằng thread trong 1 process (python-can virtual chỉ trong
   process); dùng cho test. Do GIL, độ trễ/jitter ở chế độ này **không đại diện**; số đo online lấy
   ở chế độ process trên vcan0.
@@ -114,7 +114,7 @@
   còn tiến lại gần. ThrottleBrakeActuator ghi đè: throttle 0, brake ≥ decel/b_max.
 - Actuator: > 3 chu kỳ không có lệnh hợp lệ → safe state (lái: giữ lệnh cuối; ga/phanh: phanh
   nhẹ 0.2).
-- BodyHMI: VehicleStatus mode 1 (tự lái), gear 1 (D), odometer tích phân từ state. Diag (P1, Phase 5):
+- BodyHMI: VehicleStatus mode 1 (tự lái), gear 1 (D), odometer tích phân từ state. Diag:
   `Diag_Request` có `target` = 8 (chỉ số BodyHMI trong danh sách node DBC) hoặc 0xFF, service 0x22
   → `Diag_Response` service 0x62, DID 0x0001 = odometer [0.1 m], 0x0002 = mode; service khác →
   0x7F với value = NRC 0x11, DID lạ → 0x7F với NRC 0x31.
@@ -122,8 +122,8 @@
 ### Kịch bản sim2d (`config/scenarios/sim2d_default.yaml`)
 - Đường chữ L 231.4 m; xe đỗ ở s = 35 m, lệch −2.6 m (cạnh làn, **không chắn** đường đi — nếu chắn
   hẳn thì không về đích được vì Planning không đổi làn); người đi bộ xuất hiện khi cản trước còn
-  cách điểm băng qua 12 m (≈ 1.5 s ở 8 m/s, như bước ra từ chỗ khuất; tùy chọn `start_time` theo
-  spec); đèn đỏ tới t_sim = 30 s tại vạch s = 110 m.
+  cách điểm băng qua 12 m (≈ 1.5 s ở 8 m/s, như bước ra từ chỗ khuất; tùy chọn
+  `start_time`); đèn đỏ tới t_sim = 30 s tại vạch s = 110 m.
 - Va chạm: hộp bao của vật chiếu vào hệ ego (xấp xỉ AABB), đủ cho xe/người thẳng hàng với đường.
 
 ### Phân tích online (`canav.analysis.online`)
@@ -132,7 +132,7 @@
   và lấy nguồn mới nhất (max), giống quy tắc `origin_ts` của sim.
 - Tải bus từ `can.log`: worst-case và stuffing thực tế (dựng chuỗi bit từng frame).
 
-## Backend CARLA (Phase 4, `canav.vehicle.carla_bridge`)
+## Backend CARLA (`canav.vehicle.carla_bridge`)
 - Cùng giao thức side channel và cùng 9 ECU như sim2d (ECU không sửa code); chỉ khác file tham số
   `config/online/ecu_params_carla.yaml` và kịch bản `config/scenarios/carla_town02.yaml`.
   `make demo-carla` = `launch_stack.py --backend carla --iface vcan0 --duration 300`.
@@ -165,7 +165,7 @@
   `sensor.other.collision` (in loại actor bị va vào `proc/bridge.log`).
 - NPC (`npc_vehicles.count`, `walkers.count`; các lần chạy tháng 11 dùng 10 xe, 8 người): xe autopilot ở spawn ngẫu nhiên (seed), cách ego ≥ 20 m; người đi bộ có AI controller,
   `cross_factor` 0.1; spawn người đi bộ thử lại tối đa 5 lần vì điểm ngẫu nhiên hay bị chồng nhau.
-- Hiệu chỉnh cho CARLA (đo bằng script thăm dò, Phase 4): chiều dài cơ sở 2.86 m, track 1.59 m,
+- Hiệu chỉnh cho CARLA (đo bằng script thăm dò): chiều dài cơ sở 2.86 m, track 1.59 m,
   trục sau → cản trước 3.83 m (đo từ vị trí bánh xe/bounding box). Góc lái: `max_steer_angle` 70°,
   nhưng góc bánh thực tế ≈ 0.85 × 70° ở 2.5–4.5 m/s (trung bình bánh trái/phải; steering curve +
   Ackermann) → `max_steer = 1.04 rad`. Phanh 1.0 ≈ 5.2–5.6 m/s² (từ 4.3 m/s) → `b_max = 5.5`.
@@ -177,13 +177,24 @@
   lọt vào hành lang và kích hoạt AEB (seed 1: TTC 1.47 s ở 3.9 m/s). Đây là hệ quả của perception
   đơn giản hóa, chưa sửa.
 
-## Gateway và monitor (Phase 5)
+## Gateway và monitor
 - Giao thức, phương pháp đo: `docs/gateway_protocol.md`.
 - Trong `launch_stack.py` chế độ process, node Gateway = tiến trình `canav.gateway` (raw socket,
   không python-can) với `config/online/gateway.yaml`; `--no-gateway` để bỏ. `--monitor` chạy
   thêm `canav.monitor` ghi vào `<out>/monitor`. Chế độ `virtual` không có gateway (raw socket cần
   interface thật).
-- Số tiến trình: 9 ECU + bridge + gateway + candump = 12 (giới hạn ); thêm monitor là 13
+- Số tiến trình: 9 ECU + bridge + gateway + candump = 12; thêm monitor là 13
   (tùy chọn, công cụ đo chứ không phải node của mạng).
-- `EcuBase.tx_msgs` nay gồm cả message sự kiện (Diag_Response) để ECU gửi được; chu kỳ ECU vẫn lấy
+- `EcuBase.tx_msgs` gồm cả message sự kiện (Diag_Response) để ECU gửi được; chu kỳ ECU vẫn lấy
   từ message định kỳ.
+
+## Vòng kín trên mô hình bus (`canav.experiments.closed_loop`)
+- Chín ECU của tầng online chạy nguyên mã trên `busmodel.Bus` và lái xe `sim2d` trong cùng một
+  `simpy.Environment`. Cần tầng này vì vcan0 không phân xử, còn các thí nghiệm SimPy E0–E8 dùng payload 0 và
+  không điều khiển xe.
+- `EcuBase` nhận tham số `clock` (mặc định `time.monotonic_ns`); vòng kín truyền vào thời gian SimPy. Tầng
+  online không đổi hành vi.
+- `ThrottleBrakeActuator.raise_alarm(decel, t_ns)`: ECU phanh tự phanh khi có cảnh báo. Chỉ vòng kín gọi hàm
+  này; stack online chưa gắn bộ phát hiện vào ECU phanh.
+- Demo tấn công trên CARLA (`scripts/demo_carla.py`, `make demo-attack`) dùng cùng vòng kín, thay `sim2d` bằng
+  xe CARLA. Kịch bản, kiểu tấn công và bộ phát hiện: `docs/experiments.md`.

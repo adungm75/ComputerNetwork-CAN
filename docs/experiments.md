@@ -1,8 +1,12 @@
-# Thí nghiệm (Phase 6)
+# Thí nghiệm
 
-Mọi số liệu trong tài liệu
-này lấy từ `report/tables/criteria_summary.csv` và `report/tables/criteria_variants.csv` (sinh
-tự động); không có số nào viết tay.
+Tài liệu này mô tả cách làm; kết quả nằm ở các file sinh tự động:
+
+| Nhóm | Nội dung | Kết quả |
+|---|---|---|
+| E0–E5, E7 | thiết kế mạng, lỗi (vòng hở, SimPy và vcan0) | `docs/results.md`, `report/tables/criteria_*.csv` |
+| E8, E9 | anomaly có nhãn và bộ phát hiện cửa sổ 100 ms | `docs/results.md`, `report/tables/detector_eval.csv` |
+| N1–N4 | AEB dưới tấn công, vòng kín | `docs/results_closed_loop.md`, `report/tables/N*.csv` |
 
 ## Tái lập
 
@@ -10,6 +14,7 @@ tự động); không có số nào viết tay.
 make setup                 # uv sync --extra carla --extra parquet
 make experiments           # SimPy: budget -> E0..E5, E7, E8 (60 s x 5 seed, cache) -> summary -> E9 -> tiêu chí
 make experiments-online    # cần vcan0 đã bật (sudo scripts/setup_vcan.sh); ~7 phút (gồm E8 online)
+make experiments-loop      # vòng kín N1-N4, không cần vcan0; ~1 giờ trên 6 nhân (LOOP_JOBS=6)
 ```
 
 - `make budget` → `results/budget/aeb_budget.json` (budget end-to-end chuỗi AEB).
@@ -19,7 +24,7 @@ make experiments-online    # cần vcan0 đã bật (sudo scripts/setup_vcan.sh)
 - Kết quả: `results/<E>/<seed>-<hash>/{metrics.json, config.yaml[, can.log, errors.jsonl,
   frames.jsonl]}`, `results/summary.parquet` (một dòng mỗi run × message),
   `report/tables/criteria_summary.csv`, `report/tables/criteria_variants.csv`.
-- Trace: E0 giữ `frames.jsonl` mọi seed (Phase 7 huấn luyện trên đó); các thí nghiệm khác chỉ giữ
+- Trace: E0 giữ `frames.jsonl` mọi seed (E9 huấn luyện trên đó); các thí nghiệm khác chỉ giữ
   `can.log` + `errors.jsonl` của seed đầu (`traces: first`) để tiết kiệm đĩa.
 - Online: `scripts/run_online_experiments.py` → `results/online_exp/{E0, E7_drop5_control,
   E7_silent_control}` (sim2d trên vcan0, có gateway); `--carla` thêm `E0_carla`.
@@ -45,13 +50,13 @@ Khóa biến thể mạng (`canav.experiments.variants`, áp theo thứ tự):
 
 | | Biến | Ghi chú lựa chọn |
 |---|---|---|
-| E0 | baseline 500 kbit/s, `safety_first` | 5 seed, offset ngẫu nhiên theo node; thời gian thực thi Control/AEB 1 ms, Planning 5 ms là **giả định** (Phase 2) |
+| E0 | baseline 500 kbit/s, `safety_first` | 5 seed, offset ngẫu nhiên theo node; thời gian thực thi Control/AEB 1 ms, Planning 5 ms là **giả định** |
 | E1 | bitrate 125/250/500/1000 kbit/s | |
 | E2 | hệ số chu kỳ ×0.5/×1/×2 × DLC 4/8 | DLC áp cho mọi message định kỳ |
 | E3 | `safety_first`/`naive` × tải 30/60/90 % | tải đạt bằng message tổng hợp của E4 |
 | E4 | tải 30/50/70/80/90/100/110 % | xem "Tải tổng hợp" |
-| E5 (P1) | độ trễ gateway 0.1/0.5/1 ms × vị trí AEB (chassis/ADAS) | Chassis: ChassisSensors, Control, 2 actuator, AEB; ADAS: Perception, Planning, BodyHMI, GNSS (chọn: GNSS chỉ cấp cho Planning) |
-| E7_drop | drop 1/5/10 % tại mọi node | theo đặc tả |
+| E5 | độ trễ gateway 0.1/0.5/1 ms × vị trí AEB (chassis/ADAS) | Chassis: ChassisSensors, Control, 2 actuator, AEB; ADAS: Perception, Planning, BodyHMI, GNSS (chọn: GNSS chỉ cấp cho Planning) |
+| E7_drop | drop 1/5/10 % tại mọi node | chọn |
 | E7_delay | trễ thêm 1/2/5/10/20 ms tại mọi node | chọn: từ 1/10 tới 2 lần chu kỳ ngắn nhất (10 ms) |
 | E7_error | xác suất lỗi mỗi lần truyền 0.001…0.2 tại mọi node | chọn quanh ngưỡng trôi TEC p = 1/9 (+8 mỗi lỗi, −1 mỗi lần thành công) |
 
@@ -79,8 +84,8 @@ Mỗi biến thể được xét trên mọi seed (một seed trượt là biế
   của chuỗi (AEB_BrakeRequest trên bus − origin cảm biến mới nhất) ≤ (0.6 + 0.2) × L_max ở tốc độ
   thiết kế (chọn: phần 20 % của ECU phanh không nằm trong e2e mô phỏng).
 - **Budget** (`results/budget/aeb_budget.json`): L_max(v) = TTC − v/(2a), TTC và a = `decel_req`
-  từ `ecu_params.yaml`; chia 60/20/20 % (advisor); phần mạng chia đều 2 hop (chọn); D mỗi hop chặn
-  ở T (chọn). Tốc độ thiết kế 60 km/h (chọn: đầu trên dải quét của advisor).
+  từ `ecu_params.yaml`; chia 60/20/20 % (giảng viên); phần mạng chia đều 2 hop (chọn); D mỗi hop chặn
+  ở T (chọn). Tốc độ thiết kế 60 km/h (chọn: đầu trên dải quét giảng viên đề nghị).
 - E4: tải cao nhất đạt mọi deadline.
 - E2E: sim — số instance mất nằm giữa hai frame nhận được (đếm chính xác theo số thứ tự)
   so với số khoảng trống counter; online — số chuỗi drop của Control so với `counter_err` ở
@@ -97,10 +102,11 @@ Mỗi biến thể được xét trên mọi seed (một seed trượt là biế
 - **Tốc độ thiết kế**: D chuỗi AEB (11.1 ms mỗi hop, giới hạn e2e) phụ thuộc mạnh vào tốc độ thiết
   kế; ở tốc độ thấp hơn budget lớn hơn và D = T.
 - Thời gian thực thi task trong SimPy là giả định (E0), chưa thay bằng số đo online.
-- Thí nghiệm tốc độ tránh va chạm tối đa (P1) chưa chạy: kịch bản sim2d hiện tại (người đi bộ xuất
-  hiện ở 12 m, xe giảm tốc khi qua xe đỗ) giới hạn kết quả trước cả mạng.
+- Tốc độ tránh va chạm tối đa khi có drop/trễ ở Control/AEB chưa chạy trên tầng online: kịch bản sim2d ở đó
+  (người đi bộ xuất hiện ở 12 m, xe giảm tốc khi qua xe đỗ) giới hạn kết quả trước cả mạng. Va chạm theo tốc
+  độ dưới tấn công được đo ở phần vòng kín (N1–N4).
 
-## Anomaly và bộ phát hiện (Phase 7: E8, E9)
+## Anomaly và bộ phát hiện (E8, E9)
 
 Mã nguồn: `canav.experiments.anomalies` (E8 SimPy), `scripts/run_e8_online.py` (E8 online),
 `canav.analysis.features`, `canav.analysis.detector` (E9). Kết quả: `report/tables/detector_eval.csv`,
@@ -128,7 +134,8 @@ ghi `route.json`, kéo dài 10 s; khoảng thời gian thật (CLOCK_REALTIME) g
     bằng cách thắng mọi lần phân xử.
   - silent: làm một node ngừng gửi (cũng là mô hình cho lỗi node), mục tiêu là tính sẵn sàng.
   - spoof: phát được ID hợp lệ và tính được CRC (CRC8 + DataID không bí mật) nhưng không theo dõi
-    trạng thái counter. **Không bao gồm**: kẻ tấn công theo dõi và giả đúng counter — đây là giới hạn.
+    trạng thái counter. **Không bao gồm** ở E8: kẻ tấn công theo dõi và giả đúng counter; trường hợp này
+    nằm ở N1/N3 (`spoof_aeb`, `masquerade_aeb`).
   - unknown_id: phát ID ngoài ma trận.
 - **Kiểu đánh giá**: mô phỏng (SimPy) và giả lập (vcan0), không có xe thật.
 - **Nguồn lưu lượng**: trace SimPy và vcan của chính dự án, nhãn từ cấu hình/`anomalies.json`;
@@ -178,6 +185,16 @@ Mã: `canav.experiments.closed_loop` (mô hình), `loop_run` (N1, N2, N4), `loop
   ObjectList làm AEB kích hoạt), `t_brake` (lệnh phanh tới actuator). Tấn công bắt đầu 1 ms trước frame
   quyết định, tức muộn nhất mà vẫn chặn được lần phanh đầu tiên. N2 phần `onset` kiểm tra lựa chọn này.
 
+### Các phần
+| | Quét (`config/experiments/N*.yaml`) | Đo |
+|---|---|---|
+| N1 | 6 tấn công × 10–60 km/h; cường độ flood 50–100 % × gán ID | va chạm và tốc độ va chạm khi không phát hiện |
+| N2 | tấn công × 30–60 km/h; `onset` lúc bắt đầu; `react` mức phanh; `ramp` phanh tăng dần; `fine` 58–60.5 km/h | thời hạn phát hiện (chia đôi, sai số 2 ms) so với L_max − L0 |
+| N3 | cửa sổ 10–200 ms × k = 2–5, từng frame, Binning; mạng gốc, ObjectList 20 ms, 2 bus | độ trễ, va chạm, báo động giả |
+| N4 | gán ID, bitrate, chu kỳ ObjectList, 1/2 bus | L0 và thời hạn |
+
+30 seed mỗi điểm; tỉ lệ kèm khoảng Wilson 95 %, trung bình kèm khoảng t 95 %.
+
 ### Tấn công
 | Tên | Cách làm trong mô phỏng |
 |---|---|
@@ -198,6 +215,9 @@ xử lý của bộ phát hiện. Online không gọi chức năng này.
 - `frame`: R3–R5 kiểm trên từng frame, không cần cửa sổ; `2/6` = báo động khi có 2 lỗi E2E trong 6 frame
   cuối của một ID (chọn: mất một frame đơn lẻ không gây báo động).
 - `binning`: Blevins và cộng sự (AutoSec 2021), α = 3.5; 6 frame cuối hiểu là 6 mốc thời gian (5 khoảng).
+- Báo động giả đếm trên ba nguồn không có tấn công: SimPy, SimPy mất ngẫu nhiên 0.1 % frame, và log vcan0 (đoạn
+  trước anomaly của các run E8 cộng `results/online_exp/normal_600s`, 10 phút, tạo bằng lệnh trong README). Báo
+  động cách nhau dưới 1 s tính là một đợt.
 
 ### Demo CARLA
 `scripts/demo_carla.py`, cảnh `config/scenarios/carla_demo.yaml`. Bus là mô hình SimPy, không phải vcan0. Phanh

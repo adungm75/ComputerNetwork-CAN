@@ -423,7 +423,7 @@ def fig_gateway(tables: Path):
         ax.set_title(f"gateway latency {title}")
     axes[0].set_ylabel("latency [ms]")
     axes[0].legend(loc="upper left")
-    fig.suptitle("Phase 5: gateway latency vs batching (vcan0, sim2d traffic)", color=INK)
+    fig.suptitle("Gateway latency vs batching (vcan0, sim2d traffic)", color=INK)
     fig.tight_layout()
     return fig, gw.to_dict(orient="records")
 

@@ -1,4 +1,4 @@
-# Giao thức gateway CAN ↔ UDP "CAV1" (Phase 5)
+# Giao thức gateway CAN ↔ UDP "CAV1"
 
 Mã nguồn: `canav.gateway.protocol` (mã hóa/giải mã, batching), `canav.gateway` (tiến trình
 gateway), `canav.monitor` (bên nhận). Cấu hình: `config/online/gateway.yaml`.

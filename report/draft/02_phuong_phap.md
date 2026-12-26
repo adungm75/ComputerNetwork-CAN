@@ -101,6 +101,6 @@ kiểm tra điều này. Thời hạn thật được tìm bằng chia đôi (sa
 | | Quét | Đo |
 |---|---|---|
 | N1 | 6 tấn công × 10–60 km/h; flood 50–100 % | tỉ lệ và tốc độ va chạm khi không phát hiện |
-| N2 | tấn công × tốc độ; lúc bắt đầu; mức phanh; độ dốc phanh | thời hạn thật so với D(v) |
+| N2 | tấn công × tốc độ; lúc bắt đầu; mức phanh; độ dốc phanh; quét mịn 58–60.5 km/h | thời hạn thật so với D(v) |
 | N3 | cửa sổ 10–200 ms × k = 2–5; luật từng frame; Binning (Blevins 2021) | độ trễ, va chạm, báo động giả |
 | N4 | ID, bitrate, chu kỳ ObjectList, 1/2 bus | L0 và thời hạn |
