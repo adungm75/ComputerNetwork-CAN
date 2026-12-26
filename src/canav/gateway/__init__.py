@@ -45,10 +45,12 @@ from canav.gateway.protocol import (
     decode,
     encode,
 )
+
 # Cấu trúc khung CAN chuẩn (Classic CAN 2.0) trong C/Linux dài đúng 16 byte:
 # I (4B): can_id + cờ | B (1B): độ dài payload (DLC) | 3x (3B): padding | 8s (8B): dữ liệu
 CAN_FRAME = struct.Struct("=IB3x8s")  # struct can_frame (classic CAN, 16 B)
-# Hằng số tùy chọn socket của nhân Linux để lấy dấu thời gian nanosecond từ kernel và đếm gói tràn bộ đệm
+# Hằng số tùy chọn socket của nhân Linux để lấy dấu thời gian nanosecond từ kernel
+# và đếm gói tràn bộ đệm
 SO_TIMESTAMPNS = getattr(socket, "SO_TIMESTAMPNS", 35)  # Linux value if Python lacks it
 SO_RXQ_OVFL = getattr(socket, "SO_RXQ_OVFL", 40)
 TIMESPEC = struct.Struct("=qq")

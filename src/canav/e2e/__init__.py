@@ -9,6 +9,7 @@ Layout for a DLC-``n`` frame (n in {4, 8}):
 from __future__ import annotations
 
 from dataclasses import dataclass
+
 # Độ dài khung dữ liệu CAN (DLC) được hỗ trợ bảo vệ E2E (4 byte hoặc 8 byte)
 E2E_DLCS = (4, 8)
 # Tên tín hiệu bộ đếm sống và mã kiểm tra CRC trong file DBC
@@ -45,7 +46,8 @@ def data_bits(dlc: int) -> int:
 def compute_crc(can_id: int, data: bytes) -> int:
     """CRC8 over all bytes except the CRC byte, then DataID = low byte of ``can_id``."""
     _, crc_byte = layout(len(data))
-    # Ghép phần dữ liệu (từ byte 0 đến trước byte CRC) với DataID (8 bit thấp của CAN ID) để tính CRC
+    # Ghép phần dữ liệu (từ byte 0 đến trước byte CRC) với DataID (8 bit thấp của CAN ID)
+    # để tính CRC
     # Giúp chống lỗi nhận nhầm khung tin (masquerading) giữa các CAN ID khác nhau
     return crc8_j1850(bytes(data[:crc_byte]) + bytes([can_id & 0xFF]))
 
@@ -59,7 +61,8 @@ def protect(can_id: int, data: bytes, counter: int) -> bytes:
     """Write ``counter`` and the CRC into ``data``; returns the protected payload."""
     buf = bytearray(data)
     counter_byte, crc_byte = layout(len(buf))
-    # Giữ nguyên 4 bit cao (0xF0) của byte áp chót, ghi giá trị counter (0..15) vào 4 bit thấp (low nibble)
+    # Giữ nguyên 4 bit cao (0xF0) của byte áp chót, ghi giá trị counter (0..15)
+    # vào 4 bit thấp (low nibble)
     buf[counter_byte] = (buf[counter_byte] & 0xF0) | (counter % COUNTER_MODULO)
     # Tính mã CRC8 trên toàn bộ payload đã gắn counter + CAN ID, sau đó ghi vào byte cuối cùng
     buf[crc_byte] = compute_crc(can_id, buf)
@@ -70,9 +73,9 @@ def protect(can_id: int, data: bytes, counter: int) -> bytes:
 class CheckResult:
     """Outcome of an E2E check on one received frame."""
 
-    crc_ok: bool    # True nếu mã CRC khớp (dữ liệu không bị lỗi bit trên đường truyền)
-    counter: int    # Giá trị AliveCounter trích xuất được từ khung tin nhận về
-    counter_ok: bool    # True nếu bộ đếm tăng đúng trình tự (không bị mất gói, lặp gói hoặc treo)
+    crc_ok: bool  # True nếu mã CRC khớp (dữ liệu không bị lỗi bit trên đường truyền)
+    counter: int  # Giá trị AliveCounter trích xuất được từ khung tin nhận về
+    counter_ok: bool  # True nếu bộ đếm tăng đúng trình tự (không bị mất gói, lặp gói hoặc treo)
 
     @property
     def ok(self) -> bool:

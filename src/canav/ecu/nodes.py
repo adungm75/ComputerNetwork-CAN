@@ -12,6 +12,7 @@ from canav.ecu.base import EcuBase
 from canav.sidechannel import UdpSender, ctrl_message, ctrl_port
 from canav.vehicle import TL_STATES
 from canav.vehicle.route import Route, wrap_angle
+
 # Số lượng khung truyền cố định dành cho danh sách vật cản trên bus CAN
 N_OBJECT_FRAMES = 8
 
