@@ -38,6 +38,11 @@ Crossref, trừ các mục ghi "preprint" hoặc "SBRC".
 | Subaşı, Mercimek, Electronics 15(9), 2026, [10.3390/electronics15091788](https://doi.org/10.3390/electronics15091788) | B | IDS theo luật thời gian/toàn vẹn, trễ thường < 2 ms | Mốc so sánh cho luật từng frame |
 | Ghadi và cộng sự, khảo sát IDS học máy, JBCS 32:1, 2026, [10.5753/jbcs.2026.6140](https://doi.org/10.5753/jbcs.2026.6140) | A (một phần) | Trễ và chi phí tính toán ít được báo cáo hơn độ chính xác | Lập luận cho câu hỏi nghiên cứu |
 
+## Quy trình thử AEB
+| Tài liệu | Mức | Nội dung | Áp dụng |
+|---|---|---|---|
+| Euro NCAP, *Test Protocol – AEB Car-to-Car systems*, v4.3.1, 02/2024, [PDF](https://cdn.euroncap.com/cars/assets/euro_ncap_aeb_c2c_test_protocol_v431_532926aad1.pdf) | A (mục 8.2.2.1) | Kịch bản xe đứng yên (CCRs): AEB thử ở 10–50 km/h khi kết hợp cảnh báo FCW, 10–80 km/h khi chỉ có AEB, bước 5 km/h | Dải 10–60 km/h của N1–N4 nằm trong dải thử của hệ chỉ có AEB; 60 km/h không phải tốc độ cao nhất |
+
 ## Khoảng trống (theo các tìm kiếm trên, chưa phải khảo sát hệ thống)
 Từng phần đã có người làm: AEB dưới tấn công CAN (Berdich và Groza 2024), vòng kín có phân xử (Ruan và cộng sự 2026),
 điều kiện về trễ phát hiện cho ACC (Ben Othmane và cộng sự 2026), công thức L_max (Sharma và cộng sự 2026). Chưa thấy
