@@ -25,15 +25,16 @@ offloaded to the cloud; attacks and CAN are outside their scope.
 Blevins \emph{et al.}~\cite{blevins2021} benchmark four timing-based detectors on the ROAD
 data~\cite{verma2024}; the best one raises an alarm when the last six frames of an identifier arrive too
 quickly, and we use it as a baseline. Moriano \emph{et al.}~\cite{moriano2026} find that masquerade
-attacks remain hard for lightweight unsupervised detectors. Reported latencies range from
-below 2\ms{} for specification-based rules~\cite{subasi2026} to a worst case of 73\ms{} for a
-signal-aware learned detector~\cite{jeong2024}. None of these values is compared with what the vehicle can
-tolerate.
+attacks remain hard for lightweight unsupervised detectors. Reported latencies differ in
+size and in meaning: specification-based rules raise an alarm less than 2\ms{} after the first rule
+violation~\cite{subasi2026}, whereas a signal-aware learned detector needs up to 73\ms{} on an embedded device, which its
+authors consider too long for a timely response~\cite{jeong2024}. Neither value is compared with
+what the vehicle can tolerate.
 
 \textbf{Timing analysis.}
 Worst-case response times of CAN frames are well understood~\cite{davis2007,ikumapayi2023} and are
 combined with simulation in~\cite{chung2026}. For chains of asynchronous tasks connected by a bus,
-G\"unzel \emph{et al.}~\cite{gunzel2023,gunzel2024} define maximum reaction time and maximum data age,
+G\"unzel \emph{et al.}~\cite{gunzel2021,gunzel2024} define maximum reaction time and maximum data age,
 which we adopt to measure the AEB chain when frames are lost.
 
 Table~\ref{tab:related} summarizes the position of this paper. To our knowledge, based on a targeted and

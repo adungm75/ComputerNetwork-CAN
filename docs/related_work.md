@@ -17,13 +17,13 @@ Crossref, trừ các mục ghi "preprint" hoặc "SBRC".
 ## Độ trễ đầu cuối
 | Bài | Mức | Nội dung | Áp dụng |
 |---|---|---|---|
-| Günzel và cộng sự, *Compositional Timing Analysis of Asynchronized Distributed Cause-Effect Chains*, ACM TECS 22(4), 2023, [10.1145/3587036](https://doi.org/10.1145/3587036) (bản hội nghị RTAS 2021: A) | B | Định nghĩa maximum reaction time và maximum data age, các ECU không đồng bộ nối qua CAN | Đã áp dụng ở `analysis/chain.py` cho E0 và E7, thay e2e "origin mới nhất" |
+| Günzel và cộng sự, *Compositional Timing Analysis of Asynchronized Distributed Cause-Effect Chains*, ACM TECS 22(4), 2023, [10.1145/3587036](https://doi.org/10.1145/3587036) (bản hội nghị RTAS 2021: A) | B | Định nghĩa maximum reaction time và maximum data age, các ECU không đồng bộ nối qua CAN | Bài báo trích bản hội nghị RTAS 2021 ([10.1109/rtas52030.2021.00012](https://doi.org/10.1109/rtas52030.2021.00012)) vì chỉ đọc được bản đó. Đã áp dụng ở `analysis/chain.py` cho E0 và E7, thay e2e "origin mới nhất" |
 | Günzel và cộng sự, *End-To-End Latency of Cause-Effect Chains: A Tutorial*, ACM TECS, 2024, [10.1145/3703630](https://doi.org/10.1145/3703630) | A (phần định nghĩa) | Bài hướng dẫn tổng hợp | Nguồn trích định nghĩa |
 
 ## Phân tích thời gian đáp ứng CAN
 | Bài | Mức | Nội dung | Áp dụng |
 |---|---|---|---|
-| Ikumapayi và cộng sự, *CANASTA*, IEEE TVT, 2023, [10.1109/tvt.2023.3258746](https://doi.org/10.1109/tvt.2023.3258746) | B | Phân tích thời gian đáp ứng cho CAN/CAN FD/CAN XL có xác thực; **có trích Davis 2007** (theo Crossref) | Nguồn hiện đại cho phương pháp WCRT |
+| Ikumapayi và cộng sự, *CANASTA*, IEEE TVT, 2023, [10.1109/tvt.2023.3258746](https://doi.org/10.1109/tvt.2023.3258746) | A (phần phân tích CAN cổ điển, bản tác giả) | Phân tích thời gian đáp ứng cho CAN/CAN FD/CAN XL có xác thực; **có trích Davis 2007** (theo Crossref) | Nguồn hiện đại cho phương pháp WCRT |
 | Berisa, luận án licentiate, Mälardalen University, 2024 | A (phần liên quan) | Mở rộng phân tích sang CAN FD/XL; nêu nền tảng là Tindell, sửa bởi Davis và cộng sự 2007 | Như trên |
 | Chung, Lee, *A Cross-Validated DSPN and WCRT Framework*, Electronics 15(11), 2026, [10.3390/electronics15112486](https://doi.org/10.3390/electronics15112486) | A (phần lớn) | Mô phỏng + WCRT, 500 kbit/s, tải 35.9 %; bỏ qua lỗi, truyền lại, stuffing thay đổi, gateway | Rất gần phần E0 của dự án: E0 đơn thuần không còn là điểm mới. Dự án có thêm lỗi, bus-off, stuffing, gateway, vòng kín |
 
@@ -31,11 +31,11 @@ Crossref, trừ các mục ghi "preprint" hoặc "SBRC".
 | Bài | Mức | Nội dung | Áp dụng |
 |---|---|---|---|
 | Moriano và cộng sự, *Evaluating lightweight unsupervised online IDS for masquerade attacks in CAN*, JISA, 2026, [10.1016/j.jisa.2026.104392](https://doi.org/10.1016/j.jisa.2026.104392) (bản arXiv) | A | 4 IDS trên ROAD, quét độ dài/bước cửa sổ; AUC trung bình cao nhất 0.73 | Đã dùng: tấn công masquerade (N1, N3) và cách quét cửa sổ (N3). Chưa cài 4 IDS của bài |
-| Verma và cộng sự, *ROAD dataset*, PLOS ONE, 2024, [10.1371/journal.pone.0296879](https://doi.org/10.1371/journal.pone.0296879) | B | Dữ liệu CAN xe thật có tấn công | Đã dùng để đo báo động giả và phát hiện (`experiments/road.py`) |
+| Verma và cộng sự, *ROAD dataset*, PLOS ONE, 2024, [10.1371/journal.pone.0296879](https://doi.org/10.1371/journal.pone.0296879) | A (mục 4, phần mô tả ROAD) | Dữ liệu CAN một xe thật có tấn công; mạo danh là mô phỏng; ID hiếm bị thay bằng `0xFFF` | Đã dùng để đo báo động giả và phát hiện (`experiments/road.py`) |
 | Blevins, Moriano, Bridges và cộng sự, *Time-Based CAN Intrusion Detection Benchmark*, AutoSec 2021, [10.14722/autosec.2021.23013](https://doi.org/10.14722/autosec.2021.23013) | A (bản arXiv 2101.05781) | 4 phương pháp dựa trên thời gian, trên ROAD. Tốt nhất: Binning, báo động khi 6 frame cuối của một ID đến trong thời gian ngắn hơn α·μ; α = 3.5 cho F1 ~99.0 % | Baseline trong N3. Chỉ nhắm frame bị chèn, không nhắm frame bị mất |
 | Bloom, *WeepingCAN*, AutoSec 2021, [10.14722/autosec.2021.23002](https://doi.org/10.14722/autosec.2021.23002) | A | Bus-off tàng hình, thành công > 75 % | Kịch bản bus-off có chủ đích `busoff_aeb` (N1, N3), mô hình hóa bằng lỗi ở mọi lần gửi |
-| Jeong và cộng sự, *X-CANIDS*, IEEE TVT, 2024, [10.1109/tvt.2023.3327275](https://doi.org/10.1109/tvt.2023.3327275) | B | IDS theo tín hiệu, trễ xấu nhất 73.25 ms | Mốc so sánh thời gian phát hiện |
-| Subaşı, Mercimek, Electronics 15(9), 2026, [10.3390/electronics15091788](https://doi.org/10.3390/electronics15091788) | B | IDS theo luật thời gian/toàn vẹn, trễ thường < 2 ms | Mốc so sánh cho luật từng frame |
+| Jeong và cộng sự, *X-CANIDS*, IEEE TVT, 2024, [10.1109/tvt.2023.3327275](https://doi.org/10.1109/tvt.2023.3327275) | A (phần độ trễ) | IDS theo tín hiệu; từ lúc tấn công tới cảnh báo 38.25–73.25 ms trên Jetson AGX Xavier, chưa tính số cửa sổ cần để vượt ngưỡng; tác giả nói quá lâu để phản ứng kịp | Mốc so sánh thời gian phát hiện |
+| Subaşı, Mercimek, Electronics 15(9), 2026, [10.3390/electronics15091788](https://doi.org/10.3390/electronics15091788) | A (phần độ trễ và kết luận) | IDS theo luật thời gian/toàn vẹn, trễ < 2 ms tính từ lúc **vi phạm luật** (không phải lúc bắt đầu tấn công) | Mốc so sánh cho luật từng frame |
 | Ghadi và cộng sự, khảo sát IDS học máy, JBCS 32:1, 2026, [10.5753/jbcs.2026.6140](https://doi.org/10.5753/jbcs.2026.6140) | A (một phần) | Trễ và chi phí tính toán ít được báo cáo hơn độ chính xác | Lập luận cho câu hỏi nghiên cứu |
 
 ## Quy trình thử AEB
@@ -52,7 +52,8 @@ về đồng mô phỏng AEB xuất hiện trong tìm kiếm trước đây như
 
 ## Tài liệu cũ
 - Đã bỏ: ngưỡng tải 50 % (CiA) và 70 % (J1939/CANopen) ở E4 — quy tắc kinh nghiệm, chưa kiểm chứng nguồn.
-- Còn dùng, chỉ làm công cụ kiểm chứng: công thức WCRT của Davis và cộng sự (2007); nguồn chính khi viết là
+- Còn dùng, chỉ làm công cụ kiểm chứng: công thức WCRT của Davis và cộng sự (2007) (chưa đọc được bản tạp chí; đã đối
+  chiếu công thức (55 + 10s) bit và ví dụ A/B/C với slide của tác giả và với CANASTA); nguồn chính khi viết là
   CANASTA (2023) và Berisa (2024). Với ma trận baseline ở 500/250/125 kbit/s, công thức chỉ
   xét một instance cho cùng kết quả ở mọi ID; ở ví dụ A/B/C nó cho 3.0 ms trong khi mô phỏng SimPy đạt
   3.5 ms, tức là công thức đơn giản không an toàn trong trường hợp tổng quát.

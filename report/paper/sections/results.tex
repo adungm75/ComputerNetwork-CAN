@@ -166,7 +166,7 @@ requires a shorter period.
 
 \textbf{Lost frames.} The common shortcut of tracing a brake request back to the \emph{freshest} input hides losses:
 because eight object frames are sent together, its maximum stays at \FreshestLoss\ms{} even with 10\,\% loss.
-The maximum reaction time~\cite{gunzel2023} for the nearest object rises from \ReactionBase\ms{} without loss to
+The maximum reaction time~\cite{gunzel2024} for the nearest object rises from \ReactionBase\ms{} without loss to
 \ReactionLossOne\ms{} at 1\,\% and \ReactionLossTen\ms{} at 10\,\% loss, against $\Lmax=\LmaxSixty$\ms{} at 60\kmh. These
 runs neglect the processing time of Perception, which would add about \ExecPerception\ms.
 
@@ -220,21 +220,25 @@ deadline leaves no room for a slow escalation.
 False-alarm episodes per hour & \RoadUnknown & \RoadBinningRate & \RoadGapRate \\
 Fuzzing detected & \RoadFuzzUnknown & \RoadFuzzBinning & \RoadFuzzGap \\
 Fabrication detected & \RoadFabUnknown & \RoadFabBinning & \RoadFabGap \\
-Masquerade detected & \RoadMasqUnknown & \RoadMasqBinning & \RoadMasqGap \\
+Simulated masquerade detected & \RoadMasqUnknown & \RoadMasqBinning & \RoadMasqGap \\
 \bottomrule
 \end{tabular}
 \end{table}
-ROAD contains traffic of a real vehicle with physically verified attacks~\cite{verma2024}. Neither its message matrix nor
-its counters are published, so only rules based on identifiers and timing can be applied, and no deadline can be
+ROAD contains traffic of one real vehicle with physically verified attacks~\cite{verma2024}. It includes signals that were
+reverse-engineered from the traffic, but no specification of periods, counters or checksums, so only rules based on
+identifiers and timing can be applied, and no deadline can be
 evaluated. We learn identifiers and mean periods from one ambient capture and test on the other \RoadCaptures{}
 (\RoadHours\,h) and on 29 attack captures. Of \RoadIds{} identifiers, \RoadMonitored{} have a period of at most 100\ms{} and
 are regular enough to be monitored for silence.
 
-Table~\ref{tab:road} shows a mixed picture. Unknown identifiers are a reliable sign. Binning detects every
-fabrication attack, in \RoadFabMedian\ms{} (median) and at most \RoadFabMax\ms, but no masquerade; in those captures the
-genuine frames were removed, so the timing looks regular. It is not free of false alarms either. The missing-frame rule, which never fires falsely on our recorded traffic, does so \RoadGapRate{} times per
+Table~\ref{tab:road} shows a mixed picture. Unknown identifiers raise no false alarm, but this result is
+optimistic: the publishers replaced constant, aperiodic and very rare identifiers by a filler, which we ignore, and removed
+diagnostic messages. Binning detects every
+fabrication attack, in \RoadFabMedian\ms{} (median) and at most \RoadFabMax\ms, but no masquerade. The masquerade captures were
+simulated by removing the genuine frames from the fabrication captures, so their timing looks regular. Binning is not free of
+false alarms either. The missing-frame rule, which never fires falsely on our recorded traffic, does so \RoadGapRate{} times per
 hour here. The alarms are clustered: \RoadGapClean{} of \RoadCaptures{} captures have none, while in others many identifiers
 pause together, sometimes the entire bus for more than 50\ms. The data do not tell whether the units stopped sending or the
-recorder lost frames. Raising the threshold to 4.5 periods does not help (\RoadGapLongRate{} per hour), as the pauses are much
+recorder lost frames. Raising the threshold to 4.5 periods helps little (\RoadGapLongRate{} per hour), as many pauses are much
 longer than a period. Silence alone therefore does not justify full braking on this vehicle; a rule would have to
 distinguish a pause of the whole bus from the silence of one sender, or combine silence with a hazard seen before it.

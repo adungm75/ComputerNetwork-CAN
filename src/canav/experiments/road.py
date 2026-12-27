@@ -2,13 +2,16 @@
 
 CLI: ``python -m canav.experiments.road --data ../data/road``
 
-ROAD has no message matrix with alive counters, so only the rules that need timing and
-identifiers can run: unknown ID, missing frame (no frame of a periodic ID for ``g`` mean periods)
-and Binning (Blevins et al. 2021). Mean periods and known IDs come from one ambient capture
-(:data:`TRAIN`); the other ambient captures give false alarms, the attack captures detections.
+ROAD ships signals reverse-engineered with CAN-D, but no specification of periods, alive counters
+or checksums, so only the rules that need timing and identifiers can run: unknown ID, missing frame
+(no frame of a periodic ID for ``g`` mean periods) and Binning (Blevins et al. 2021). Mean periods
+and known IDs come from one ambient capture (:data:`TRAIN`); the other ambient captures give false
+alarms, the attack captures detections.
 
 - An ID is monitored by a rule if its mean period is at most 100 ms (chosen: the range of control
   and sensor messages) and it never broke that rule in the training capture.
+- ID 0xFFF is ignored: the authors put it in place of constant, aperiodic and rare IDs (their
+  Section 4.2). They could have raised unknown-ID alarms: that false-alarm rate is optimistic.
 - An alarm episode merges alarms closer than 1 s, as in N3.
 - Detection time: from the first injected frame (ID and payload pattern of the metadata; for
   fuzzing the first unknown ID or ``FF..`` payload inside the interval) to the first alarm that
@@ -34,7 +37,7 @@ FACTORS = (1.5, 2.5, 4.5)
 MAX_PERIOD_S = 0.1
 MIN_FRAMES = 100
 ALPHA = 3.5
-MAX_NS = np.iinfo(np.int64).max
+FILLER = 0xFFF
 
 
 def load(path: Path, data: bool = False) -> tuple[np.ndarray, np.ndarray, np.ndarray | None]:
@@ -52,7 +55,7 @@ def load(path: Path, data: bool = False) -> tuple[np.ndarray, np.ndarray, np.nda
 
 def train(t: np.ndarray, ids: np.ndarray) -> pd.DataFrame:
     rows = []
-    for cid in np.unique(ids):
+    for cid in np.setdiff1d(ids, [FILLER]):
         d = np.diff(t[ids == cid])
         if len(d) >= MIN_FRAMES:
             six = np.convolve(d, np.ones(5, np.int64), "valid").min()  # shortest span of 6 frames
@@ -88,7 +91,7 @@ def binning(t, ids, model: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
 
 
 def alarms(t, ids, model) -> dict[str, tuple[np.ndarray, np.ndarray]]:
-    new = ~np.isin(ids, model["can_id"].to_numpy())
+    new = ~np.isin(ids, [*model["can_id"], FILLER])
     out = {"unknown ID": (t[new], ids[new])}
     out |= {f"missing frame, g={g}": gap_alarms(t, ids, model, g) for g in FACTORS}
     out["Binning"] = binning(t, ids, model)

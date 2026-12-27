@@ -101,7 +101,8 @@
   frame thì xe bị phanh 36 % thời gian và chậm đi 15 km/h, trong khi cách kia không phanh nhầm lần nào.
 - **Phanh nhẹ khi xác nhận, mạnh khi lỗi kéo dài**: giảm hại của báo động giả ở mức mất 1 % frame (chậm đi 7 thay vì
   29 km/h) nhưng va chạm 62/300 lần. Thời hạn quá ngắn để tăng cấp từ từ.
-- **ROAD** (11 bản ghi không tấn công, 2.63 giờ; 29 bản ghi tấn công): ID lạ 0 báo động giả, bắt 3/3 fuzzing. Binning bắt
+- **ROAD** (11 bản ghi không tấn công, 2.63 giờ; 29 bản ghi tấn công): ID lạ 0 báo động giả (lạc quan, vì ROAD đã
+  thay các ID hiếm bằng ID đệm), bắt 3/3 fuzzing. Binning bắt
   13/13 bản ghi chèn (trung vị 8 ms), 0/13 mạo danh, 34 đợt báo giả mỗi giờ. Luật thiếu frame báo giả 52 đợt mỗi
   giờ, thường là nhiều ID cùng ngừng; không biết do ECU hay do thiết bị ghi.
 - **Mất frame theo Günzel** (E7): mất 1 % frame đưa thời gian phản ứng lớn nhất từ 60 lên 115 ms, vượt L_max = 111 ms ở
