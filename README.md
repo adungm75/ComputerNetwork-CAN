@@ -81,8 +81,8 @@ Phần SimPy và toàn bộ test chạy được mà không cần `vcan0` hay CA
 ## Cài đặt
 
 ```bash
-git clone https://github.com/adungm75/NetworkProgramming-CAN.git
-cd NetworkProgramming-CAN
+git clone https://github.com/adungm75/ComputerNetwork-CAN.git
+cd ComputerNetwork-CAN
 make setup      # uv sync, kèm các extra: carla client, pyarrow
 make test       # toàn bộ test, không cần vcan/CARLA
 ```
@@ -169,7 +169,7 @@ nhất tăng theo tải và chạm deadline 10 ms ở 90 % tải. Với ID 0x010
 ## Cấu trúc thư mục
 
 ```
-NetworkProgramming-CAN/
+ComputerNetwork-CAN/
 ├── config/
 │   ├── network/        # matrix.yaml (định nghĩa mạng), id_schemes.yaml
 │   ├── dbc/            # canav.dbc (sinh tự động, không sửa tay)
